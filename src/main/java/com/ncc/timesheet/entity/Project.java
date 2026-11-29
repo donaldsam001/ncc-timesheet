@@ -40,11 +40,11 @@ public class Project extends BaseEntity {
     @Column(columnDefinition = "TEXT")
     private String note;
 
-//    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
-//    @Builder.Default
-//    private Set<ProjectMember> members = new HashSet<>();
-//
-//    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
-//    @Builder.Default
-//    private Set<ProjectTask> projectTasks = new HashSet<>();
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private Set<ProjectMember> members = new HashSet<>();
+
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private Set<ProjectTask> projectTasks = new HashSet<>();
 }

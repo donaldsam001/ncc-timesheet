@@ -15,7 +15,7 @@ public class Role extends BaseEntity {
     @Column(length = 255)
     private String description;
 
-//    @OneToMany(mappedBy = "role", cascade = CascadeType.ALL, orphanRemoval = true)
-//    @Builder.Default
-//    private Set<RolePermission> rolePermissions = new HashSet<>();
+    @OneToMany(mappedBy = "role", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private Set<RolePermission> rolePermissions = new HashSet<>();
 }
