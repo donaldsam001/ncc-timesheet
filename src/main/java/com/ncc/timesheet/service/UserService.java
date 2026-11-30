@@ -104,6 +104,15 @@ public class UserService {
         User user = userRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
 
         user.setStatus(CommonStatus.INACTIVE);
-        log.info("Disable user");
+        userRepository.save(user);
+        log.info("Disable user " + user.getId());
+    }
+
+    public void enableUser(Long id){
+        User user = userRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
+
+        user.setStatus(CommonStatus.ACTIVE);
+        userRepository.save(user);
+        log.info("Enable user " + user.getId());
     }
 }
