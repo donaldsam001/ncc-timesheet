@@ -51,6 +51,7 @@ public class GlobalExceptionHandler {
                 Objects.nonNull(attribute)
                 ? mapAttribute(errorCode.getDescription(), attribute)
                 :errorCode.getDescription());
+        return ResponseEntity.badRequest().body(apiResponse);
     }
 
     private String mapAttribute(String message, Map<String, Object> attributes) {
