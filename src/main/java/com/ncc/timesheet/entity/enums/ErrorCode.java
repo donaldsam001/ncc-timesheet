@@ -5,16 +5,17 @@ import org.springframework.http.HttpStatus;
 
 @Getter
 public enum ErrorCode {
-    UNCATEGORIZED_EXCEPTION(404, "Uncategorized error", HttpStatus.BAD_REQUEST),
-    UNAUTHENTICATED(402, "Unauthenticated", HttpStatus.UNAUTHORIZED),
+    UNCATEGORIZED_EXCEPTION(4000, "Uncategorized error", HttpStatus.BAD_REQUEST),
+    UNAUTHENTICATED(4001, "Unauthenticated", HttpStatus.UNAUTHORIZED),
 
-    INVALID_TOKEN(403, "Invalid token.", HttpStatus.BAD_REQUEST),
-    INVALID_KEY(401, "Invalid massage key.", HttpStatus.BAD_REQUEST),
-    USERNAME_INVALID(1044, "Username must have {min} -> 20 characters.", HttpStatus.BAD_REQUEST),
-    PASSWORD_INVALID(1045, "Password must be at least 8 characters, contain A-z, !@#...", HttpStatus.BAD_REQUEST),
-    INVALID_NAME(1061, "Just use A-> z characters.", HttpStatus.BAD_REQUEST),
-    INVALID_EMAIL(1062, "Email must include @, and size <= 40.", HttpStatus.BAD_REQUEST),
-    INVALID_PHONE(1063, "Phone numbers must have {min} -> 11 numbers.", HttpStatus.BAD_REQUEST);
+    INVALID_TOKEN(4002, "Invalid token.", HttpStatus.BAD_REQUEST),
+    INVALID_KEY(4003, "Invalid massage key.", HttpStatus.BAD_REQUEST),
+    USERNAME_INVALID(4004, "Username must have {min} -> 20 characters.", HttpStatus.BAD_REQUEST),
+    PASSWORD_INVALID(4005, "Password must be at least 8 characters, contain A-z, !@#...", HttpStatus.BAD_REQUEST),
+    INVALID_NAME(4006, "Just use A-> z characters.", HttpStatus.BAD_REQUEST),
+    INVALID_EMAIL(4007, "Email must include @, and size <= 40.", HttpStatus.BAD_REQUEST),
+    INVALID_PHONE(4008, "Phone numbers must have {min} -> 11 numbers.", HttpStatus.BAD_REQUEST),
+    USER_NOT_EXISTED(4009, "User is not existed.", HttpStatus.BAD_REQUEST);
 
     private final int code;
     private final String description;
