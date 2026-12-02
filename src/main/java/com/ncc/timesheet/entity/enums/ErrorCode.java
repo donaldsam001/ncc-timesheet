@@ -15,7 +15,8 @@ public enum ErrorCode {
     INVALID_NAME(4006, "Just use A-> z characters.", HttpStatus.BAD_REQUEST),
     INVALID_EMAIL(4007, "Email must include @, and size <= 40.", HttpStatus.BAD_REQUEST),
     INVALID_PHONE(4008, "Phone numbers must have {min} -> 11 numbers.", HttpStatus.BAD_REQUEST),
-    USER_NOT_EXISTED(4009, "User is not existed.", HttpStatus.BAD_REQUEST);
+    USER_NOT_EXISTED(4009, "User is not existed.", HttpStatus.BAD_REQUEST),
+    USER_IS_INACTIVE(4010, "User is inactive.", HttpStatus.BAD_REQUEST);
 
     private final int code;
     private final String description;

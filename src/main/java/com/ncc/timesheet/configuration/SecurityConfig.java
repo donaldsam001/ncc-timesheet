@@ -38,15 +38,26 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception {
-        httpSecurity.authorizeHttpRequests(request -> request
-                .requestMatchers(HttpMethod.POST, PUBLIC_ENDPOINT)
-                .permitAll()
-                .anyRequest()
-                .authenticated());
+        httpSecurity
+                .csrf(csrf -> csrf.disable())
+                .authorizeHttpRequests(request -> request
+                        .requestMatchers(PUBLIC_ENDPOINT).permitAll()
+                        .anyRequest().authenticated());
 
-        httpSecurity.csrf(csrf -> csrf.disable());
         return httpSecurity.build();
     }
+
+//    @Bean
+//    public SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception {
+//        httpSecurity.authorizeHttpRequests(request -> request
+//                .requestMatchers(HttpMethod.POST, PUBLIC_ENDPOINT)
+//                .permitAll()
+//                .anyRequest()
+//                .authenticated());
+//
+//        httpSecurity.csrf(csrf -> csrf.disable());
+//        return httpSecurity.build();
+//    }
 
     @Bean
     JwtAuthenticationConverter jwtAuthenticationConverter() {
