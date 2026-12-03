@@ -142,7 +142,7 @@ public class AuthenticationService {
             throw new ApplicationException(ErrorCode.USER_IS_INACTIVE);
         }
 
-        JWSHeader jwsHeader = new JWSHeader(JWSAlgorithm.HS256);
+        JWSHeader jwsHeader = new JWSHeader(JWSAlgorithm.HS512);
 
         JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
                .subject(user.getEmail())
