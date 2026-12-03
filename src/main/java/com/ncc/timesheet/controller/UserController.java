@@ -28,7 +28,7 @@ public class UserController {
                 .build();
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping()
     public ApiResponse<List<UserResponse>> getUsers(){
         return ApiResponse.<List<UserResponse>>builder()
@@ -43,6 +43,7 @@ public class UserController {
                 .build();
     }
 
+    @PreAuthorize("hasAuthority('Admin.Users.Delete')")
     @PostMapping("/{id}")
     public void disableUser(@PathVariable Long id){
         userService.disableUser(id);

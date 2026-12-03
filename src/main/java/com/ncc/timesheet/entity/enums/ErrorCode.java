@@ -16,7 +16,10 @@ public enum ErrorCode {
     INVALID_EMAIL(4007, "Email must include @, and size <= 40.", HttpStatus.BAD_REQUEST),
     INVALID_PHONE(4008, "Phone numbers must have {min} -> 11 numbers.", HttpStatus.BAD_REQUEST),
     USER_NOT_EXISTED(4009, "User is not existed.", HttpStatus.BAD_REQUEST),
-    USER_IS_INACTIVE(4010, "User is inactive.", HttpStatus.BAD_REQUEST);
+    USER_EXISTED(40011, "User already exists.", HttpStatus.BAD_REQUEST),
+    USER_IS_INACTIVE(4010, "User is inactive.", HttpStatus.BAD_REQUEST),
+    INVALID_ROLE(4012, "This role is invalid.", HttpStatus.BAD_REQUEST),
+    ;
 
     private final int code;
     private final String description;

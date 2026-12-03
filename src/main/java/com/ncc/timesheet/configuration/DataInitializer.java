@@ -24,9 +24,13 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -49,58 +53,123 @@ public class DataInitializer implements ApplicationRunner {
 
         log.info("Starting role and permission initialization...");
 
-        // 1. Load permission JSON
-        JsonNode adminNode;
+        initializeRole("ADMIN",
+                "System administrator",
+                "permissions/ADMIN.json");
 
-        try (InputStream inputStream =
-                     new ClassPathResource("permissions/ADMIN.json").getInputStream()) {
+        initializeRole("EMPLOYEE",
+                "Employee",
+                "permissions/EMPLOYEE.json");
 
-            adminNode = objectMapper.readTree(inputStream);
-        }
+        initializeRole("BRANCH_MANAGER",
+                "Branch manager",
+                "permissions/BRANCH_MANAGER.json");
 
-        List<Permission> permissions = new ArrayList<>();
+        initializeRole("HR_MANAGER",
+                "Human resources manager",
+                "permissions/HR_MANAGER.json");
 
-        // 2. Save permission hierarchy
-        for (JsonNode node : adminNode) {
-            loadPermission(node, null, permissions);
-        }
+        initializeRole("PROJECT_MANAGER",
+                "Project manager",
+                "permissions/PROJECT_MANAGER.json");
 
-        // 3. Initialize ADMIN role
-        Role adminRole = roleRepository.findByName("ADMIN")
-                .orElseGet(() -> roleRepository.save(
-                        Role.builder()
-                                .name("ADMIN")
-                                .description("System administrator")
-                                .build()
-                ));
+        initializeRole("TEAM_LEADER",
+                "Team leader",
+                "permissions/TEAM_LEADER.json");
 
-        // 4. Assign all permissions to ADMIN
-        for (Permission permission : permissions) {
-
-            boolean alreadyAssigned = adminRole
-                    .getRolePermissions()
-                    .stream()
-                    .anyMatch(rp ->
-                            rp.getPermission().getId()
-                                    .equals(permission.getId())
-                    );
-
-            if (!alreadyAssigned) {
-                adminRole.getRolePermissions().add(
-                        RolePermission.grant(adminRole, permission)
-                );
-            }
-        }
-
-        roleRepository.save(adminRole);
-
-        log.info("Permission initialization completed: {} permissions",
-                permissions.size());
-
-        log.info("Role initialization completed.");
+        log.info("Role and permission initialization completed.");
 
         initAdminUser();
     }
+
+    private void initializeRole(
+            String roleName,
+            String description,
+            String resourcePath
+    ) throws IOException {
+
+        log.info("Initializing role: {}", roleName);
+
+        // 1. Load permission JSON
+        JsonNode root;
+
+        try (InputStream inputStream =
+                     new ClassPathResource(resourcePath).getInputStream()) {
+
+            root = objectMapper.readTree(inputStream);
+        }
+
+        // 2. Load and save permission hierarchy
+        List<Permission> permissions = new ArrayList<>();
+
+        if (root.isArray()) {
+            for (JsonNode node : root) {
+                loadPermission(node, null, permissions);
+            }
+        } else if (root.isObject()) {
+            loadPermission(root, null, permissions);
+        } else {
+            throw new IllegalArgumentException(
+                    "Invalid permission JSON: " + resourcePath
+            );
+        }
+
+        // 3. Create role if it does not exist
+        Role role = roleRepository.findByName(roleName)
+                .orElseGet(() -> roleRepository.save(
+                        Role.builder()
+                                .name(roleName)
+                                .description(description)
+                                .build()
+                ));
+
+        // 4. Find existing role-permission assignments
+        Map<Long, RolePermission> existingAssignments =
+                role.getRolePermissions()
+                        .stream()
+                        .filter(rp -> rp.getPermission() != null)
+                        .collect(Collectors.toMap(
+                                rp -> rp.getPermission().getId(),
+                                Function.identity(),
+                                (existing, duplicate) -> existing
+                        ));
+
+        // 5. Assign permissions to role
+        int assignedCount = 0;
+
+        for (Permission permission : permissions) {
+
+            RolePermission rolePermission =
+                    existingAssignments.get(permission.getId());
+
+            if (rolePermission == null) {
+
+                role.getRolePermissions().add(
+                        RolePermission.grant(role, permission)
+                );
+
+                assignedCount++;
+
+            } else if (!Boolean.TRUE.equals(rolePermission.getIsGranted())) {
+
+                // Re-enable permission if it was previously revoked
+                rolePermission.setIsGranted(true);
+
+                assignedCount++;
+            }
+        }
+
+        // 6. Save role and its assignments
+        roleRepository.save(role);
+
+        log.info(
+                "Role {} initialized: {} permissions loaded, {} assignments added or enabled",
+                roleName,
+                permissions.size(),
+                assignedCount
+        );
+    }
+
 
     private void loadPermission(
             JsonNode node,
