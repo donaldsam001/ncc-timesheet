@@ -31,6 +31,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.HashSet;
+import java.util.Set;
 
 @Component
 @RequiredArgsConstructor
@@ -137,30 +139,39 @@ public class DataInitializer implements ApplicationRunner {
         // 5. Assign permissions to role
         int assignedCount = 0;
 
+        Set<Long> processedPermissionIds = new HashSet<>();
+
         for (Permission permission : permissions) {
+
+            // Avoid processing duplicate permissions from JSON
+            if (!processedPermissionIds.add(permission.getId())) {
+                continue;
+            }
 
             RolePermission rolePermission =
                     existingAssignments.get(permission.getId());
 
             if (rolePermission == null) {
 
-                role.getRolePermissions().add(
-                        RolePermission.grant(role, permission)
-                );
+                RolePermission newAssignment =
+                        RolePermission.grant(role, permission);
+
+                role.getRolePermissions().add(newAssignment);
+
+                // Update the map to prevent duplicate assignments
+                existingAssignments.put(permission.getId(), newAssignment);
 
                 assignedCount++;
 
             } else if (!Boolean.TRUE.equals(rolePermission.getIsGranted())) {
 
-                // Re-enable permission if it was previously revoked
                 rolePermission.setIsGranted(true);
-
                 assignedCount++;
             }
         }
 
         // 6. Save role and its assignments
-        roleRepository.save(role);
+//        roleRepository.save(role);
 
         log.info(
                 "Role {} initialized: {} permissions loaded, {} assignments added or enabled",

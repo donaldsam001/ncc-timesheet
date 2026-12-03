@@ -111,7 +111,10 @@ public class UserService {
     }
 
     public void disableUser(Long id){
-        User user = userRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
+        User user = userRepository.findById(id).orElseThrow(() -> new  ApplicationException(ErrorCode.USER_NOT_EXISTED));
+        if (user.getStatus() == CommonStatus.INACTIVE) {
+            throw new ApplicationException(ErrorCode.USER_IS_INACTIVE);
+        }
 
         user.setStatus(CommonStatus.INACTIVE);
         userRepository.save(user);
@@ -119,7 +122,10 @@ public class UserService {
     }
 
     public void enableUser(Long id){
-        User user = userRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
+        User user = userRepository.findById(id).orElseThrow(() -> new ApplicationException(ErrorCode.USER_NOT_EXISTED));
+        if (user.getStatus() == CommonStatus.ACTIVE) {
+            throw new RuntimeException("User is active");
+        }
 
         user.setStatus(CommonStatus.ACTIVE);
         userRepository.save(user);

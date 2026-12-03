@@ -30,6 +30,7 @@ import java.text.ParseException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.stream.Collectors;
 
 import io.github.cdimascio.dotenv.Dotenv;
 import org.springframework.util.CollectionUtils;
@@ -142,7 +143,7 @@ public class AuthenticationService {
             throw new ApplicationException(ErrorCode.USER_IS_INACTIVE);
         }
 
-        JWSHeader jwsHeader = new JWSHeader(JWSAlgorithm.HS512);
+        JWSHeader jwsHeader = new JWSHeader(JWSAlgorithm.HS256);
 
         JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
                .subject(user.getEmail())
@@ -166,35 +167,47 @@ public class AuthenticationService {
         }
    }
 
-   private String buildScope(User user){
+    private String buildScope(User user){
         if(user == null || CollectionUtils.isEmpty(user.getRoles())){
             return "";
         }
-        Set<String> scopes = new LinkedHashSet<>();
 
-        StringJoiner joiner = new StringJoiner(" ");
-        for(Role role: user.getRoles()){
-            if(role == null) continue;
+        return user.getRoles().stream()
+                .filter(Objects::nonNull)
+                .map(role-> "ROLE_" + role.getName())
+                .distinct()
+                .collect(Collectors.joining(" "));
+    }
 
-            // add role
-            scopes.add("ROLE_"+ role.getName());
-
-            // add granted permission
-            if(CollectionUtils.isEmpty(role.getRolePermissions())) continue;
-
-            for (RolePermission rp: role.getRolePermissions()){
-                if (rp == null) continue;
-
-                if(!Boolean.TRUE.equals(rp.getIsGranted())) continue;
-
-                Permission permission = rp.getPermission();
-
-                if(permission == null || !StringUtils.hasText(permission.getName())) continue;
-
-                scopes.add(permission.getName());
-            }
-        }
-        return String.join(" ",scopes);
-   }
+//   private String buildScope(User user){
+//        if(user == null || CollectionUtils.isEmpty(user.getRoles())){
+//            return "";
+//        }
+//        Set<String> scopes = new LinkedHashSet<>();
+//
+//        StringJoiner joiner = new StringJoiner(" ");
+//        for(Role role: user.getRoles()){
+//            if(role == null) continue;
+//
+//            // add role
+//            scopes.add("ROLE_"+ role.getName());
+//
+//            // add granted permission
+//            if(CollectionUtils.isEmpty(role.getRolePermissions())) continue;
+//
+//            for (RolePermission rp: role.getRolePermissions()){
+//                if (rp == null) continue;
+//
+//                if(!Boolean.TRUE.equals(rp.getIsGranted())) continue;
+//
+//                Permission permission = rp.getPermission();
+//
+//                if(permission == null || !StringUtils.hasText(permission.getName())) continue;
+//
+//                scopes.add(permission.getName());
+//            }
+//        }
+//        return String.join(" ",scopes);
+//   }
 
 }
