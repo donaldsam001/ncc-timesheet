@@ -1,0 +1,249 @@
+[
+  {
+    "name": "Admin",
+    "multiTenancySides": 2,
+    "displayName": "Admin",
+    "isConfiguration": false,
+    "childrens": [
+      {
+        "name": "TeamBuilding",
+        "multiTenancySides": 2,
+        "displayName": "Team building",
+        "isConfiguration": false,
+        "childrens": [
+          {
+            "name": "TeamBuilding.DetailPM",
+            "multiTenancySides": 2,
+            "displayName": "Team building detail PM",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "TeamBuilding.DetailPM.ViewMyProject",
+                "multiTenancySides": 2,
+                "displayName": "View my project",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "TeamBuilding.DetailPM.CreateRequest",
+                "multiTenancySides": 2,
+                "displayName": "Create request money",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Project",
+    "multiTenancySides": 2,
+    "displayName": "Projects",
+    "isConfiguration": false,
+    "childrens": [
+      {
+        "name": "Project.View",
+        "multiTenancySides": 2,
+        "displayName": "View my projects",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "Project.ViewAll",
+        "multiTenancySides": 2,
+        "displayName": "View all projects",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "Project.AddNew",
+        "multiTenancySides": 2,
+        "displayName": "Add new project",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "Project.Edit",
+        "multiTenancySides": 2,
+        "displayName": "Edit project",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "Project.Delete",
+        "multiTenancySides": 2,
+        "displayName": "Delete project",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "Project.ChangeStatus",
+        "multiTenancySides": 2,
+        "displayName": "Change status of project",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "Project.ViewDetail",
+        "multiTenancySides": 2,
+        "displayName": "View detail of project",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "Project.Export",
+        "multiTenancySides": 2,
+        "displayName": "Export excel",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "Project.EditTeamWorkType",
+        "multiTenancySides": 2,
+        "displayName": "Edit Team Work Type (Temp/Official)",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "Project.ReleaseUser",
+        "multiTenancySides": 2,
+        "displayName": "Release User From Project",
+        "isConfiguration": false,
+        "childrens": null
+      }
+    ]
+  },
+  {
+    "name": "MyTimesheet",
+    "multiTenancySides": 2,
+    "displayName": "My timesheets",
+    "isConfiguration": false,
+    "childrens": [
+      {
+        "name": "Project.UpdateDefaultProjectTask",
+        "multiTenancySides": 2,
+        "displayName": "Set default project task",
+        "isConfiguration": false,
+        "childrens": null
+      }
+    ]
+  },
+  {
+    "name": "Timesheet",
+    "multiTenancySides": 2,
+    "displayName": "Manage timesheet",
+    "isConfiguration": false,
+    "childrens": [
+      {
+        "name": "Timesheet.View",
+        "multiTenancySides": 2,
+        "displayName": "View timesheets",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "Timesheet.ViewStatus",
+        "multiTenancySides": 2,
+        "displayName": "View status timesheets",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "Timesheet.Approval",
+        "multiTenancySides": 2,
+        "displayName": "Approval timesheet",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "Timesheet.Export",
+        "multiTenancySides": 2,
+        "displayName": "Export excel",
+        "isConfiguration": false,
+        "childrens": null
+      }
+    ]
+  },
+  {
+    "name": "AbsenceDayByProject",
+    "multiTenancySides": 2,
+    "displayName": "Manage request off/remote/onsite",
+    "isConfiguration": false,
+    "childrens": [
+      {
+        "name": "AbsenceDayByProject.View",
+        "multiTenancySides": 2,
+        "displayName": "View users leave/remote/onsite by project",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "AbsenceDayByProject.Approval",
+        "multiTenancySides": 2,
+        "displayName": "Approval requests",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "AbsenceDayByProject.ViewDetail",
+        "multiTenancySides": 2,
+        "displayName": "View detail request",
+        "isConfiguration": false,
+        "childrens": null
+      }
+    ]
+  },
+  {
+    "name": "AbsenceDayOfTeam",
+    "multiTenancySides": 2,
+    "displayName": "Team working calendar",
+    "isConfiguration": false,
+    "childrens": [
+      {
+        "name": "AbsenceDayOfTeam.View",
+        "multiTenancySides": 2,
+        "displayName": "View your team member leave / onsite by project",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "AbsenceDayOfTeam.ViewDetail",
+        "multiTenancySides": 2,
+        "displayName": "View detail leave / onsite of your team member",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "AbsenceDayOfTeam.NotifyPm",
+        "multiTenancySides": 2,
+        "displayName": "Allow to push notify to PM",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "AbsenceDayOfTeam.ExportTeamWorkingCalender",
+        "multiTenancySides": 2,
+        "displayName": "Export team working calender",
+        "isConfiguration": false,
+        "childrens": null
+      }
+    ]
+  },
+  {
+    "name": "TimesheetSupervision",
+    "multiTenancySides": 2,
+    "displayName": "Timesheet mornitoring",
+    "isConfiguration": false,
+    "childrens": [
+      {
+        "name": "TimesheetSupervision.View",
+        "multiTenancySides": 2,
+        "displayName": "View timesheets",
+        "isConfiguration": false,
+        "childrens": null
+      }
+    ]
+  }
+]

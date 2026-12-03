@@ -2,17 +2,6 @@ package com.ncc.timesheet.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import java.io.Serializable;
-
-@Embeddable
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor @EqualsAndHashCode
-class RolePermissionId implements Serializable {
-    @Column(name = "role_id")
-    private Long roleId;
-
-    @Column(name = "permission_id")
-    private Long permissionId;
-}
 
 @Entity
 @Table(name = "role_permissions")
@@ -33,4 +22,13 @@ public class RolePermission {
 
     @Column(name = "is_granted", nullable = false)
     private Boolean isGranted = true;
+
+    public static RolePermission grant(Role role, Permission permission){
+        return RolePermission.builder()
+                .id(new RolePermissionId(role.getId(), permission.getId()))
+                .role(role)
+                .permission(permission)
+                .isGranted(true)
+                .build();
+    }
 }

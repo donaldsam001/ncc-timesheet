@@ -6,8 +6,7 @@ import com.ncc.timesheet.dto.request.RefreshRequest;
 import com.ncc.timesheet.dto.response.ApiResponse;
 import com.ncc.timesheet.dto.response.AuthenticationResponse;
 import com.ncc.timesheet.dto.response.IntrospectResponse;
-import com.ncc.timesheet.entity.InvalidatedToken;
-import com.ncc.timesheet.entity.User;
+import com.ncc.timesheet.entity.*;
 import com.ncc.timesheet.entity.enums.CommonStatus;
 import com.ncc.timesheet.entity.enums.ErrorCode;
 import com.ncc.timesheet.exception.ApplicationException;
@@ -30,9 +29,11 @@ import org.springframework.stereotype.Service;
 import java.text.ParseException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.Date;
-import java.util.UUID;
+import java.util.*;
+
 import io.github.cdimascio.dotenv.Dotenv;
+import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @RequiredArgsConstructor
@@ -150,6 +151,7 @@ public class AuthenticationService {
                .expirationTime(new Date(
                        Instant.now().plus(expireTime, ChronoUnit.SECONDS).toEpochMilli()))
                .jwtID(UUID.randomUUID().toString())
+                .claim("scope", buildScope(user))
                .build();
 
         Payload payload = new Payload(jwtClaimsSet.toJSONObject());
@@ -162,6 +164,37 @@ public class AuthenticationService {
            log.error("Cannot generate token.", e);
            throw new RuntimeException(e);
         }
+   }
+
+   private String buildScope(User user){
+        if(user == null || CollectionUtils.isEmpty(user.getRoles())){
+            return "";
+        }
+        Set<String> scopes = new LinkedHashSet<>();
+
+        StringJoiner joiner = new StringJoiner(" ");
+        for(Role role: user.getRoles()){
+            if(role == null) continue;
+
+            // add role
+            scopes.add("ROLE_"+ role.getName());
+
+            // add granted permission
+            if(CollectionUtils.isEmpty(role.getRolePermissions())) continue;
+
+            for (RolePermission rp: role.getRolePermissions()){
+                if (rp == null) continue;
+
+                if(!Boolean.TRUE.equals(rp.getIsGranted())) continue;
+
+                Permission permission = rp.getPermission();
+
+                if(permission == null || !StringUtils.hasText(permission.getName())) continue;
+
+                scopes.add(permission.getName());
+            }
+        }
+        return String.join(" ",scopes);
    }
 
 }
