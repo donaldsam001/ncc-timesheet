@@ -19,6 +19,10 @@ public enum ErrorCode {
     USER_EXISTED(40011, "User already exists.", HttpStatus.BAD_REQUEST),
     USER_IS_INACTIVE(4010, "User is inactive.", HttpStatus.BAD_REQUEST),
     INVALID_ROLE(4012, "This role is invalid.", HttpStatus.FORBIDDEN),
+    PERMISSION_EXISTED(4013, "This permission is existed", HttpStatus.BAD_REQUEST),
+    PERMISSION_NOT_FOUND(4014, "This permission is not existed", HttpStatus.BAD_REQUEST),
+    PERMISSION_HAS_CHILDREN(4014, "This permission has children", HttpStatus.BAD_REQUEST),
+    PERMISSION_INVALID_PARENT(4015, "Invalid parent", HttpStatus.BAD_REQUEST),
     ;
 
     private final int code;

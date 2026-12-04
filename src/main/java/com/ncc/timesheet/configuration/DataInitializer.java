@@ -84,12 +84,7 @@ public class DataInitializer implements ApplicationRunner {
         initAdminUser();
     }
 
-    private void initializeRole(
-            String roleName,
-            String description,
-            String resourcePath
-    ) throws IOException {
-
+    private void initializeRole(String roleName, String description, String resourcePath) throws IOException {
         log.info("Initializing role: {}", roleName);
 
         // 1. Load permission JSON
