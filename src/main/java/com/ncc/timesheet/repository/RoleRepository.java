@@ -17,12 +17,6 @@ public interface RoleRepository extends JpaRepository<Role, Long> {
     Optional<Role> findByNameIgnoreCase(String name);
     boolean existsByNameIgnoreCase(String name);
 
-    @EntityGraph(attributePaths = {"permission"})
-    Optional<Role> findWithPermissionById(Long id);
-
-    @EntityGraph(attributePaths = {"permission", "user"})
-    Optional<Role> findWithDetailsById(Long id);
-
     @EntityGraph(attributePaths = {
             "rolePermissions",
             "rolePermissions.permission"

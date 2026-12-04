@@ -25,8 +25,8 @@ import java.util.List;
 public class PermissionController {
     PermissionService permissionService;
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
-    @PreAuthorize("@permissionService.hasPermission(authentication, 'Admin.Permissions.View')")
     public ApiResponse<List<PermissionResponse>> getAllPermissions() {
 
         return ApiResponse.<List<PermissionResponse>>builder()
@@ -35,7 +35,7 @@ public class PermissionController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("@permissionService.hasPermission(authentication, 'Admin.Permissions.View')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<PermissionResponse> getPermission(
             @PathVariable Long id
     ) {
@@ -45,7 +45,7 @@ public class PermissionController {
     }
 
     @PostMapping
-    @PreAuthorize("@permissionService.hasPermission(authentication, 'Admin.Permissions.Create')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<PermissionResponse> createPermission(
             @Valid @RequestBody PermissionCreationRequest request
     ) {
@@ -55,7 +55,7 @@ public class PermissionController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("@permissionService.hasPermission(authentication, 'Admin.Permissions.Update')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<PermissionResponse> updatePermission(
             @PathVariable Long id,
             @Valid @RequestBody PermissionUpdateRequest request
@@ -66,7 +66,7 @@ public class PermissionController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("@permissionService.hasPermission(authentication, 'Admin.Permissions.Delete')")
+    @PreAuthorize("hasRole('ADMIN')")
     public void deletePermission(@PathVariable Long id) {
         permissionService.deletePermission(id);
     }

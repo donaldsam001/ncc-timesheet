@@ -25,7 +25,6 @@ import java.util.stream.Collectors;
 public class RolePermissionService {
     RoleRepository roleRepository;
     PermissionRepository permissionRepository;
-    PermissionService permissionService;
 
     @Transactional
     public void assignPermissions(
@@ -33,8 +32,7 @@ public class RolePermissionService {
             List<PermissionCreationRequest> requests) {
 
         // 1. Create or reuse permissions.
-        List<Permission> permissions =
-                permissionService.createPermission(requests);
+        List<Permission> permissions = createOrUpdatePermissions(requests);
 
         // 2. Get existing assignments.
         Map<Long, RolePermission> existingAssignments =

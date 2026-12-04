@@ -59,7 +59,7 @@ public class PermissionService {
     }
 
     @Transactional
-    public Permission createPermission(PermissionCreationRequest request) {
+    public PermissionResponse createPermission(PermissionCreationRequest request) {
         String name = request.getName().trim();
 
         if (permissionRepository.existsByNameIgnoreCase(name)) {
@@ -99,7 +99,7 @@ public class PermissionService {
 
         log.info("Created permission: {}", savedPermission.getName());
 
-        return savedPermission;
+        return toResponse(savedPermission);
     }
 
     public PermissionResponse updatePermission(

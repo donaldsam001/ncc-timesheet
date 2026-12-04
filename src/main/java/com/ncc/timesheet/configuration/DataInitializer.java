@@ -165,8 +165,8 @@ public class DataInitializer implements ApplicationRunner {
             }
         }
 
-        // 6. Save role and its assignments
-//        roleRepository.save(role);
+        // 6. Save role and its assignments.
+        roleRepository.save(role);
 
         log.info(
                 "Role {} initialized: {} permissions loaded, {} assignments added or enabled",
@@ -186,23 +186,15 @@ public class DataInitializer implements ApplicationRunner {
         String name = node.path("name").asText();
 
         // Find existing permission or create a new one
-        Permission permission = permissionRepository
-                .findByName(name)
-                .orElseGet(() -> {
-                    Permission newPermission = Permission.builder()
-                            .name(name)
-                            .displayName(node.path("displayName").asText())
-                            .multiTenancySides(
-                                    node.path("multiTenancySides").asInt(2)
-                            )
-                            .isConfiguration(
-                                    node.path("isConfiguration").asBoolean(false)
-                            )
-                            .parent(parent)
-                            .build();
+        Permission permission = permissionRepository.findByName(name)
+                .orElseGet(Permission::new);
 
-                    return permissionRepository.save(newPermission);
-                });
+        permission.setName(name);
+        permission.setDisplayName(node.path("displayName").asText());
+        permission.setMultiTenancySides(node.path("multiTenancySides").asInt(2));
+        permission.setIsConfiguration(node.path("isConfiguration").asBoolean(false));
+        permission.setParent(parent);
+        permission = permissionRepository.save(permission);
 
         permissions.add(permission);
 
