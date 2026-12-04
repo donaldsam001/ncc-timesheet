@@ -22,4 +22,10 @@ public interface RoleRepository extends JpaRepository<Role, Long> {
 
     @EntityGraph(attributePaths = {"permission", "user"})
     Optional<Role> findWithDetailsById(Long id);
+
+    @EntityGraph(attributePaths = {
+            "rolePermissions",
+            "rolePermissions.permission"
+    })
+    Optional<Role> findWithPermissionsById(Long id);
 }

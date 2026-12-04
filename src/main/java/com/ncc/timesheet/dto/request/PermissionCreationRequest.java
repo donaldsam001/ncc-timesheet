@@ -1,6 +1,5 @@
 package com.ncc.timesheet.dto.request;
 
-import com.ncc.timesheet.entity.RolePermission;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;

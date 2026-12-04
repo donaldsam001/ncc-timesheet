@@ -4,20 +4,29 @@ import com.ncc.timesheet.dto.request.PermissionCreationRequest;
 import com.ncc.timesheet.dto.request.PermissionUpdateRequest;
 import com.ncc.timesheet.dto.response.PermissionResponse;
 import com.ncc.timesheet.entity.Permission;
+import com.ncc.timesheet.entity.Role;
+import com.ncc.timesheet.entity.RolePermission;
 import com.ncc.timesheet.entity.enums.ErrorCode;
 import com.ncc.timesheet.exception.ApplicationException;
 import com.ncc.timesheet.repository.PermissionRepository;
 import com.ncc.timesheet.repository.RolePermissionRepository;
 import com.ncc.timesheet.repository.RoleRepository;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import tools.jackson.databind.ObjectMapper;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Slf4j
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -37,8 +46,6 @@ public class PermissionService {
         return rolePermissionRepository.hasPermission(email, permissionName);
     }
 
-
-
     public List<PermissionResponse> getAllPermissions() {
         return permissionRepository.findAll()
                 .stream()
@@ -51,7 +58,8 @@ public class PermissionService {
         return toResponse(permission);
     }
 
-    public PermissionResponse createPermission(PermissionCreationRequest request) {
+    @Transactional
+    public Permission createPermission(PermissionCreationRequest request) {
         String name = request.getName().trim();
 
         if (permissionRepository.existsByNameIgnoreCase(name)) {
@@ -60,8 +68,22 @@ public class PermissionService {
 
         Permission parent = null;
 
-        if (request.getParentId() != null) {
-            parent = findPermissionById(request.getParentId());
+        if (StringUtils.hasText(request.getParentName())) {
+            String parentName = request.getParentName().trim();
+
+            if (name.equalsIgnoreCase(parentName)) {
+                throw new ApplicationException(
+                        ErrorCode.PERMISSION_INVALID_PARENT
+                );
+            }
+
+            parent = permissionRepository
+                    .findByNameIgnoreCase(parentName)
+                    .orElseThrow(() ->
+                            new ApplicationException(
+                                    ErrorCode.PERMISSION_NOT_FOUND
+                            )
+                    );
         }
 
         Permission permission = Permission.builder()
@@ -72,11 +94,12 @@ public class PermissionService {
                 .isConfiguration(request.getIsConfiguration())
                 .build();
 
-        Permission savedPermission = permissionRepository.save(permission);
+        Permission savedPermission =
+                permissionRepository.save(permission);
 
         log.info("Created permission: {}", savedPermission.getName());
 
-        return toResponse(savedPermission);
+        return savedPermission;
     }
 
     public PermissionResponse updatePermission(

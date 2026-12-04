@@ -7,6 +7,7 @@ import com.ncc.timesheet.entity.Role;
 import com.ncc.timesheet.entity.RolePermission;
 import com.ncc.timesheet.repository.PermissionRepository;
 import com.ncc.timesheet.repository.RoleRepository;
+import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -24,6 +25,73 @@ import java.util.stream.Collectors;
 public class RolePermissionService {
     RoleRepository roleRepository;
     PermissionRepository permissionRepository;
+    PermissionService permissionService;
+
+    @Transactional
+    public void assignPermissions(
+            Role role,
+            List<PermissionCreationRequest> requests) {
+
+        // 1. Create or reuse permissions.
+        List<Permission> permissions =
+                permissionService.createPermission(requests);
+
+        // 2. Get existing assignments.
+        Map<Long, RolePermission> existingAssignments =
+                role.getRolePermissions()
+                        .stream()
+                        .filter(rp -> rp.getPermission() != null)
+                        .collect(Collectors.toMap(
+                                rp -> rp.getPermission().getId(),
+                                Function.identity(),
+                                (existing, duplicate) -> existing
+                        ));
+
+        // 3. Assign permissions.
+        Set<Long> processedPermissionIds = new HashSet<>();
+
+        int assignedCount = 0;
+
+        for (Permission permission : permissions) {
+
+            if (!processedPermissionIds.add(permission.getId())) {
+                continue;
+            }
+
+            RolePermission rolePermission =
+                    existingAssignments.get(permission.getId());
+
+            if (rolePermission == null) {
+
+                RolePermission newAssignment =
+                        RolePermission.grant(role, permission);
+
+                role.getRolePermissions().add(newAssignment);
+
+                existingAssignments.put(
+                        permission.getId(),
+                        newAssignment
+                );
+
+                assignedCount++;
+
+            } else if (!Boolean.TRUE.equals(
+                    rolePermission.getIsGranted())) {
+
+                rolePermission.setIsGranted(true);
+                assignedCount++;
+            }
+        }
+
+        // Role has CascadeType.ALL for rolePermissions.
+        roleRepository.save(role);
+
+        log.info(
+                "Assigned or enabled {} permissions for role {}",
+                assignedCount,
+                role.getName()
+        );
+    }
 
     public void initializeRole(RoleCreationRequest request) {
 
