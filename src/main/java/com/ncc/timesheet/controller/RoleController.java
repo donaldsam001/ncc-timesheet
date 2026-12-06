@@ -35,6 +35,7 @@ public class RoleController {
         return ResponseEntity.ok(roleService.getAllRoles());
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<RoleResponse> createRole(
             @Valid @RequestBody RoleCreationRequest request) {
