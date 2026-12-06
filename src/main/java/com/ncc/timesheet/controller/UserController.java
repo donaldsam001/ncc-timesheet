@@ -4,11 +4,13 @@ import com.ncc.timesheet.dto.request.UserCreationRequest;
 import com.ncc.timesheet.dto.request.UserUpdateRequest;
 import com.ncc.timesheet.dto.response.ApiResponse;
 import com.ncc.timesheet.dto.response.UserResponse;
+import com.ncc.timesheet.service.PermissionService;
 import com.ncc.timesheet.service.UserService;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,6 +21,7 @@ import java.util.List;
 @RestController
 public class UserController {
     UserService userService;
+    PermissionService permissionService;
 
     @PostMapping()
     public ApiResponse<UserResponse> createUser(@RequestBody @Valid UserCreationRequest request){
@@ -27,6 +30,7 @@ public class UserController {
                 .build();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping()
     public ApiResponse<List<UserResponse>> getUsers(){
         return ApiResponse.<List<UserResponse>>builder()
@@ -41,6 +45,8 @@ public class UserController {
                 .build();
     }
 
+//    @PreAuthorize("hasAuthority('Admin.Users.Delete')")
+    @PreAuthorize("@permissionService.hasPermission(authentication, 'Admin.Users.Delete')")
     @PostMapping("/{id}")
     public void disableUser(@PathVariable Long id){
         userService.disableUser(id);

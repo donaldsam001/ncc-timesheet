@@ -1,0 +1,1425 @@
+[
+  {
+    "name": "Admin",
+    "multiTenancySides": 2,
+    "displayName": "Admin",
+    "isConfiguration": false,
+    "childrens": [
+      {
+        "name": "Admin.Users",
+        "multiTenancySides": 2,
+        "displayName": "Users",
+        "isConfiguration": false,
+        "childrens": [
+          {
+            "name": "Admin.Users.View",
+            "multiTenancySides": 2,
+            "displayName": "View users",
+            "isConfiguration": false,
+            "childrens": null
+          },
+          {
+            "name": "Admin.Users.AddNew",
+            "multiTenancySides": 2,
+            "displayName": "Add new user",
+            "isConfiguration": false,
+            "childrens": null
+          },
+          {
+            "name": "Admin.Users.Edit",
+            "multiTenancySides": 2,
+            "displayName": "Edit user",
+            "isConfiguration": false,
+            "childrens": null
+          },
+          {
+            "name": "Admin.Users.EditRole",
+            "multiTenancySides": 2,
+            "displayName": "Edit user role",
+            "isConfiguration": false,
+            "childrens": null
+          },
+          {
+            "name": "Admin.Users.Delete",
+            "multiTenancySides": 2,
+            "displayName": "Delete user",
+            "isConfiguration": false,
+            "childrens": null
+          },
+          {
+            "name": "Admin.Users.ResetPassword",
+            "multiTenancySides": 2,
+            "displayName": "Reset password",
+            "isConfiguration": false,
+            "childrens": null
+          },
+          {
+            "name": "Admin.Users.UploadAvatar",
+            "multiTenancySides": 2,
+            "displayName": "Upload avatar",
+            "isConfiguration": false,
+            "childrens": null
+          },
+          {
+            "name": "Admin.Users.ChangeStatus",
+            "multiTenancySides": 2,
+            "displayName": "Change status user",
+            "isConfiguration": false,
+            "childrens": null
+          },
+          {
+            "name": "Admin.Users.UploadWorkingTime",
+            "multiTenancySides": 2,
+            "displayName": "Import working time",
+            "isConfiguration": false,
+            "childrens": null
+          },
+          {
+            "name": "Admin.Users.UpdateUserWorkingTime",
+            "multiTenancySides": 2,
+            "displayName": "Update user's working time",
+            "isConfiguration": false,
+            "childrens": null
+          },
+          {
+            "name": "Admin.Users.ViewLevelUser",
+            "multiTenancySides": 2,
+            "displayName": "View level user",
+            "isConfiguration": false,
+            "childrens": null
+          },
+          {
+            "name": "Admin.Users.ExportDataCheckpoint",
+            "multiTenancySides": 2,
+            "displayName": "Export Data For Checkpoint",
+            "isConfiguration": false,
+            "childrens": null
+          }
+        ]
+      },
+      {
+        "name": "Admin.Configuration",
+        "multiTenancySides": 2,
+        "displayName": "Configuration",
+        "isConfiguration": false,
+        "childrens": [
+          {
+            "name": "Admin.Configuration.Email",
+            "multiTenancySides": 2,
+            "displayName": "Email Setting",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.Email.ViewEmail",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.Email.EditEmail",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.WorkingDay",
+            "multiTenancySides": 2,
+            "displayName": " Working Time Setting",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.WorkingDay.ViewWorkingDay",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.WorkingDay.EditWorkingDay",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.GoogleSignOn",
+            "multiTenancySides": 2,
+            "displayName": "Google Single Sign On Setting",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.GoogleSignOn.ViewGoogleSignOn",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.GoogleSignOn.EditGoogleSignOn",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.AutoLockTimesheet",
+            "multiTenancySides": 2,
+            "displayName": "Auto Lock Timesheet Setting",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.AutoLockTimesheet.ViewAutoLockTimesheet",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.AutoLockTimesheet.EditAutoLockTimesheet",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.SercurityCode",
+            "multiTenancySides": 2,
+            "displayName": "Sercurity Code Setting",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.SercurityCode.ViewSercurityCode",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.SercurityCode.EditSercurityCode",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.LogTimesheetInFuture",
+            "multiTenancySides": 2,
+            "displayName": "Log Timesheet Setting",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.LogTimesheetInFuture.ViewLogTimesheetInFuture",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.LogTimesheetInFuture.EditLogTimesheetInFuture",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.AutoSubmitTimesheet",
+            "multiTenancySides": 2,
+            "displayName": "Auto Submit Timesheet",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.AutoSubmitTimesheet.ViewAutoSubmitTimesheet",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.AutoSubmitTimesheet.EditAutoSubmitTimesheet",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.CheckInSetting",
+            "multiTenancySides": 2,
+            "displayName": "CheckIn Setting",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.CheckInSetting.ViewCheckInSetting",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.CheckInSetting.UpdateCheckInSetting",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.HRMConfig",
+            "multiTenancySides": 2,
+            "displayName": "HRM Config",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.HRMConfig.ViewHRMConfig",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.HRMConfig.UpdateHRMConfig",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.ProjectConfig",
+            "multiTenancySides": 2,
+            "displayName": "Project Config",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.ProjectConfig.ViewProjectConfig",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.ProjectConfig.UpdateProjectConfig",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.LevelSetting",
+            "multiTenancySides": 2,
+            "displayName": "Level setting",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.LevelSetting.ViewLevelSetting",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.LevelSetting.EditLevelSetting",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.CheckInCheckOutPunishmentSetting",
+            "multiTenancySides": 2,
+            "displayName": "Check in check out punishment setting",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.CheckInCheckOutPunishmentSetting.ViewCheckInCheckOutPunishmentSetting",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.CheckInCheckOutPunishmentSetting.EditCheckInCheckOutPunishmentSetting",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.EmailSaoDo",
+            "multiTenancySides": 2,
+            "displayName": "Email Sao Do Setting",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.EmailSaoDo.ViewEmailSaoDo",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.EmailSaoDo.EditEmailSaoDo",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.RemoteSetting",
+            "multiTenancySides": 2,
+            "displayName": "Remote Setting",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.RemoteSetting.ViewRemoteSetting",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.RemoteSetting.EditRemoteSetting",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.KomuConfig",
+            "multiTenancySides": 2,
+            "displayName": "Komu Setting",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.KomuConfig.ViewKomuConfig",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.KomuConfig.UpdateKomuConfig",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.SpecialProjectTaskSetting",
+            "multiTenancySides": 2,
+            "displayName": "Special Project Task Setting",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.SpecialProjectTaskSetting.ViewSpecialProjectTaskSetting",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.SpecialProjectTaskSetting.EditSpecialProjectTaskSetting",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.NotificationSetting",
+            "multiTenancySides": 2,
+            "displayName": "Notification Setting",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.NotificationSetting.ViewNotificationSetting",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.NotificationSetting.EditNotificationSetting",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.NRITConfig",
+            "multiTenancySides": 2,
+            "displayName": "Notify Review Intern Setting",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.NRITConfig.ViewNRITConfig",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.NRITConfig.UpdateNRITConfig",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.UnlockTimesheetSetting",
+            "multiTenancySides": 2,
+            "displayName": "Unlock Timesheet Setting",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.UnlockTimesheetSetting.ViewUnlockTimesheetSetting",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.UnlockTimesheetSetting.UpdateUnlockTimesheetSetting",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.SettingWorkerNoticeKomuPunishmentUserNoCheckInOut",
+            "multiTenancySides": 2,
+            "displayName": "Setting Worker Notice Komu Punishment User No Check In/Out",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.SettingWorkerNoticeKomuPunishmentUserNoCheckInOut.View",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.SettingWorkerNoticeKomuPunishmentUserNoCheckInOut.Update",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.RetroNotifyConfig",
+            "multiTenancySides": 2,
+            "displayName": "Notify Retro Setting",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.RetroNotifyConfig.ViewRetroNotifyConfig",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.RetroNotifyConfig.UpdateRetroNotifyConfig",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.CreateNewRetroConfig",
+            "multiTenancySides": 2,
+            "displayName": "Add Retro Setting",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.CreateNewRetroConfig.ViewCreateNewRetroConfig",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.CreateNewRetroConfig.UpdateCreateNewRetroConfig",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.GenerateRetroResultConfig",
+            "multiTenancySides": 2,
+            "displayName": "Retro result Setting",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.GenerateRetroResultConfig.ViewGenerateRetroResultConfig",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.GenerateRetroResultConfig.UpdateGenerateRetroResultConfig",
+                "multiTenancySides": 2,
+                "displayName": "Update",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.TeamBuilding",
+            "multiTenancySides": 2,
+            "displayName": "Team Building Setting",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.TeamBuilding.ViewTeamBuildingConfig",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.TeamBuilding.UpdateTeamBuildingConfig",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.TimesCanLateAndEarlyInMonthSetting",
+            "multiTenancySides": 2,
+            "displayName": "Times Can Late And Early In Month Setting",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.TimesCanLateAndEarlyInMonthSetting.ViewTimesCanLateAndEarlyInMonthSetting",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.TimesCanLateAndEarlyInMonthSetting.EditTimesCanLateAndEarlyInMonthSetting",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.TimeStartChangingCheckInToCheckOutSetting",
+            "multiTenancySides": 2,
+            "displayName": "Time Start Changing Checkin To Checkout Setting",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.TimeStartChangingCheckInToCheckOutSetting.ViewTimeStartChangingCheckInToCheckOut",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.TimeStartChangingCheckInToCheckOutSetting.UpdateTimeStartChangingCheckInToCheckOut",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.ApproveTimesheetNotifyConfig",
+            "multiTenancySides": 2,
+            "displayName": "Setting Worker Notice Approve Timesheet",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.ApproveTimesheetNotifyConfig.ViewApproveTimesheetNotifyConfig",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.ApproveTimesheetNotifyConfig.UpdateApproveTimesheetNotifyConfig",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.ApproveRequestOffNotifyConfig",
+            "multiTenancySides": 2,
+            "displayName": "Setting Worker Notice Approve Request Off",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.ApproveRequestOffNotifyConfig.ViewApproveRequestOffNotifyConfig",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.ApproveRequestOffNotifyConfig.UpdateApproveRequestOffNotifyConfig",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.SendMessageRequestPendingTeamBuildingToHRConfig",
+            "multiTenancySides": 2,
+            "displayName": "Send Message Request Pending TeamBuilding To HR",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.SendMessageRequestPendingTeamBuildingToHRConfig.ViewSendMessageRequestPendingTeamBuildingToHRConfig",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.SendMessageRequestPendingTeamBuildingToHRConfig.UpdateSendMessageRequestPendingTeamBuildingToHRConfig",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.NotifyHRTheEmployeeMayHaveLeftConfig",
+            "multiTenancySides": 2,
+            "displayName": "Notify HR The Employee May Have Left",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.NotifyHRTheEmployeeMayHaveLeftConfig.ViewNotifyHRTheEmployeeMayHaveLeftConfig",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.NotifyHRTheEmployeeMayHaveLeftConfig.UpdateNotifyHRTheEmployeeMayHaveLeftConfig",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.MoneyPMUnlockTimeSheetConfig",
+            "multiTenancySides": 2,
+            "displayName": "Money PM Unlock TimeSheet",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.MoneyPMUnlockTimeSheetConfig.ViewMoneyPMUnlockTimeSheetConfig",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.MoneyPMUnlockTimeSheetConfig.UpdateMoneyPMUnlockTimeSheetConfig",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.SendMessageToPunishUserConfig",
+            "multiTenancySides": 2,
+            "displayName": "Send Message To Punish User",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.SendMessageToPunishUserConfig.ViewSendMessageToPunishUserConfig",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.SendMessageToPunishUserConfig.UpdateSendMessageToPunishUserConfig",
+                "multiTenancySides": 2,
+                "displayName": "Edit",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Admin.Configuration.ResetDataTeamBuildingConfig",
+            "multiTenancySides": 2,
+            "displayName": "Reset Data TeamBuilding ",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Admin.Configuration.ResetDataTeamBuildingConfig.ViewResetDataTeamBuildingConfig",
+                "multiTenancySides": 2,
+                "displayName": "View",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Admin.Configuration.ResetDataTeamBuildingConfig.UpdateResetDataTeamBuildingConfig",
+                "multiTenancySides": 2,
+                "displayName": "Update",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Admin.Clients",
+        "multiTenancySides": 2,
+        "displayName": "Clients",
+        "isConfiguration": false,
+        "childrens": [
+          {
+            "name": "Admin.Clients.View",
+            "multiTenancySides": 2,
+            "displayName": "View clients",
+            "isConfiguration": false,
+            "childrens": null
+          }
+        ]
+      },
+      {
+        "name": "Report",
+        "multiTenancySides": 2,
+        "displayName": "Report",
+        "isConfiguration": false,
+        "childrens": [
+          {
+            "name": "Report.InternsInfo",
+            "multiTenancySides": 2,
+            "displayName": "Interns info",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Report.InternsInfo.View",
+                "multiTenancySides": 2,
+                "displayName": "View interns info",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Report.InternsInfo.ViewLevelIntern",
+                "multiTenancySides": 2,
+                "displayName": "View level intern",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Report.NormalWorking",
+            "multiTenancySides": 2,
+            "displayName": "Normal working",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Report.NormalWorking.View",
+                "multiTenancySides": 2,
+                "displayName": "View normal working",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Report.NormalWorking.Export",
+                "multiTenancySides": 2,
+                "displayName": "Export excel",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Report.NormalWorking.LockUnlockTimesheet",
+                "multiTenancySides": 2,
+                "displayName": "Lock/unlock timesheet",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Report.OverTime",
+            "multiTenancySides": 2,
+            "displayName": "Over time",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Report.OverTime.View",
+                "multiTenancySides": 2,
+                "displayName": "View overtime",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Report.KomuTracker",
+            "multiTenancySides": 2,
+            "displayName": "Komu tracker",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Report.KomuTracker.View",
+                "multiTenancySides": 2,
+                "displayName": "View Komu tracker",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Report.TardinessLeaveEarly",
+            "multiTenancySides": 2,
+            "displayName": "Tardisness / leave early",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Report.TardinessLeaveEarly.View",
+                "multiTenancySides": 2,
+                "displayName": "View user tardiness or leave early",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Report.TardinessLeaveEarly.GetData",
+                "multiTenancySides": 2,
+                "displayName": "Get data from FaceID",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Report.TardinessLeaveEarly.ExportExcel",
+                "multiTenancySides": 2,
+                "displayName": "Export excel",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Report.TardinessLeaveEarly.Edit",
+                "multiTenancySides": 2,
+                "displayName": "Edit checkin, checkout time of user",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "ReviewIntern",
+        "multiTenancySides": 2,
+        "displayName": "Review Interns",
+        "isConfiguration": false,
+        "childrens": [
+          {
+            "name": "ReviewIntern.ViewAllReport",
+            "multiTenancySides": 2,
+            "displayName": "View all report",
+            "isConfiguration": false,
+            "childrens": null
+          },
+          {
+            "name": "ReviewIntern.ExportReport",
+            "multiTenancySides": 2,
+            "displayName": "Export report",
+            "isConfiguration": false,
+            "childrens": null
+          },
+          {
+            "name": "ReviewIntern.AddNewReview",
+            "multiTenancySides": 2,
+            "displayName": "Create review phase",
+            "isConfiguration": false,
+            "childrens": null
+          },
+          {
+            "name": "ReviewIntern.AddNewReviewByCapability",
+            "multiTenancySides": 2,
+            "displayName": "Create review by capability phase",
+            "isConfiguration": false,
+            "childrens": null
+          },
+          {
+            "name": "ReviewIntern.ViewAll",
+            "multiTenancySides": 2,
+            "displayName": "View all review phase",
+            "isConfiguration": false,
+            "childrens": null
+          },
+          {
+            "name": "ReviewIntern.Delete",
+            "multiTenancySides": 2,
+            "displayName": "Delete review phase",
+            "isConfiguration": false,
+            "childrens": null
+          },
+          {
+            "name": "ReviewIntern.Active",
+            "multiTenancySides": 2,
+            "displayName": "Active review phase",
+            "isConfiguration": false,
+            "childrens": null
+          },
+          {
+            "name": "ReviewIntern.DeActive",
+            "multiTenancySides": 2,
+            "displayName": "Deactive review phase",
+            "isConfiguration": false,
+            "childrens": null
+          },
+          {
+            "name": "ReviewIntern.ReviewDetail",
+            "multiTenancySides": 2,
+            "displayName": "Review Detail",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "ReviewIntern.ReviewDetail.ViewAll",
+                "multiTenancySides": 2,
+                "displayName": "View all review detail",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ReviewDetail.AddNew",
+                "multiTenancySides": 2,
+                "displayName": "Add new review detail",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ReviewDetail.Update",
+                "multiTenancySides": 2,
+                "displayName": "Update review detail",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ReviewDetail.ChangeReviewer",
+                "multiTenancySides": 2,
+                "displayName": "Change reviewer review detail",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ReviewDetail.Delete",
+                "multiTenancySides": 2,
+                "displayName": "Delete review detail",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ReviewDetail.ReviewForOneIntern",
+                "multiTenancySides": 2,
+                "displayName": "Review (for one intern)",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ReviewDetail.ReviewByCapabilityForOneIntern",
+                "multiTenancySides": 2,
+                "displayName": "Review by capability(for one intern)",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ReviewDetail.ApproveForOneIntern",
+                "multiTenancySides": 2,
+                "displayName": "Approve review (for one intern)",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ReviewDetail.ConfirmSalaryForOneIntern",
+                "multiTenancySides": 2,
+                "displayName": "Chốt lương (for one intern)",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ReviewDetail.RejectForOneIntern",
+                "multiTenancySides": 2,
+                "displayName": "Reject review (for one intern)",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ReviewDetail.SendEmailForOneIntern",
+                "multiTenancySides": 2,
+                "displayName": "Send email (for one intern)",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ReviewDetail.RejectSentEmailForOneIntern",
+                "multiTenancySides": 2,
+                "displayName": "Reject sent mail (for one intern) by CEO",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ReviewDetail.UpdateToHRMForOneIntern",
+                "multiTenancySides": 2,
+                "displayName": "Update to hrm (for one intern)",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ReviewDetail.SendAllEmailsIntern",
+                "multiTenancySides": 2,
+                "displayName": "Send all emails Intern",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ReviewDetail.SendAllEmailsOffical",
+                "multiTenancySides": 2,
+                "displayName": "Send all emails Offical",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ReviewDetail.UpdateStarToProject",
+                "multiTenancySides": 2,
+                "displayName": "Update star to Project",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ReviewDetail.SendAllToHRM",
+                "multiTenancySides": 2,
+                "displayName": "Send to HRM",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ApproveAll",
+                "multiTenancySides": 2,
+                "displayName": "Approve all",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ReviewDetail.ViewDetailLevel",
+                "multiTenancySides": 2,
+                "displayName": "View Level",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ReviewDetail.ViewDetailSubLevel",
+                "multiTenancySides": 2,
+                "displayName": "View Sublevel",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ReviewDetail.ViewFullSalary",
+                "multiTenancySides": 2,
+                "displayName": "View Full Salary",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ReviewDetail.UpdateDetailSubLevel",
+                "multiTenancySides": 2,
+                "displayName": "Update Sublevel",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ReviewDetail.UpdateDetailFullSalary",
+                "multiTenancySides": 2,
+                "displayName": "Update Full Lương",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ReviewDetail.VerifyPmReviewedForOneIntern",
+                "multiTenancySides": 2,
+                "displayName": "Verify PmReviewed For One Intern",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ReviewDetail.CreatePMNote",
+                "multiTenancySides": 2,
+                "displayName": "Create PM note",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ReviewDetail.CreatInterviewNote",
+                "multiTenancySides": 2,
+                "displayName": "Create Interview note",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ReviewIntern.ReviewDetail.AcceptPMReviewForAllIntern",
+                "multiTenancySides": 2,
+                "displayName": "Accept PmReviewed for all intern",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "DayOff",
+        "multiTenancySides": 2,
+        "displayName": "Setting off days",
+        "isConfiguration": false,
+        "childrens": [
+          {
+            "name": "DayOff.View",
+            "multiTenancySides": 2,
+            "displayName": "View day offs",
+            "isConfiguration": false,
+            "childrens": null
+          },
+          {
+            "name": "DayOff.AddNew",
+            "multiTenancySides": 2,
+            "displayName": "Add new day off",
+            "isConfiguration": false,
+            "childrens": null
+          },
+          {
+            "name": "DayOff.Edit",
+            "multiTenancySides": 2,
+            "displayName": "Edit day off",
+            "isConfiguration": false,
+            "childrens": null
+          },
+          {
+            "name": "DayOff.Delete",
+            "multiTenancySides": 2,
+            "displayName": "Delete day off",
+            "isConfiguration": false,
+            "childrens": null
+          }
+        ]
+      },
+      {
+        "name": "OverTimeSetting",
+        "multiTenancySides": 2,
+        "displayName": "Setting overtime",
+        "isConfiguration": false,
+        "childrens": [
+          {
+            "name": "OverTimeSetting.View",
+            "multiTenancySides": 2,
+            "displayName": "View overtime settings",
+            "isConfiguration": false,
+            "childrens": null
+          },
+          {
+            "name": "OverTimeSetting.AddNew",
+            "multiTenancySides": 2,
+            "displayName": "Add new overtime setting",
+            "isConfiguration": false,
+            "childrens": null
+          },
+          {
+            "name": "OverTimeSetting.Edit",
+            "multiTenancySides": 2,
+            "displayName": "Edit overtime setting",
+            "isConfiguration": false,
+            "childrens": null
+          },
+          {
+            "name": "OverTimeSetting.Delete",
+            "multiTenancySides": 2,
+            "displayName": "Delete overtime setting",
+            "isConfiguration": false,
+            "childrens": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Timesheet",
+    "multiTenancySides": 2,
+    "displayName": "Manage timesheet",
+    "isConfiguration": false,
+    "childrens": [
+      {
+        "name": "Timesheet.View",
+        "multiTenancySides": 2,
+        "displayName": "View timesheets",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "Timesheet.ViewStatus",
+        "multiTenancySides": 2,
+        "displayName": "View status timesheets",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "Timesheet.Approval",
+        "multiTenancySides": 2,
+        "displayName": "Approval timesheet",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "Timesheet.Export",
+        "multiTenancySides": 2,
+        "displayName": "Export excel",
+        "isConfiguration": false,
+        "childrens": null
+      }
+    ]
+  },
+  {
+    "name": "AbsenceDayByProject",
+    "multiTenancySides": 2,
+    "displayName": "Manage request off/remote/onsite",
+    "isConfiguration": false,
+    "childrens": [
+      {
+        "name": "AbsenceDayByProject.View",
+        "multiTenancySides": 2,
+        "displayName": "View users leave/remote/onsite by project",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "AbsenceDayByProject.ViewByBranch",
+        "multiTenancySides": 2,
+        "displayName": "View users leave/remote/onsite by branch",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "AbsenceDayByProject.Approval",
+        "multiTenancySides": 2,
+        "displayName": "Approval requests",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "AbsenceDayByProject.ViewDetail",
+        "multiTenancySides": 2,
+        "displayName": "View detail request",
+        "isConfiguration": false,
+        "childrens": null
+      }
+    ]
+  },
+  {
+    "name": "ManageWorkingTime",
+    "multiTenancySides": 2,
+    "displayName": "Manage working time",
+    "isConfiguration": false,
+    "childrens": [
+      {
+        "name": "ManageWorkingTime.ViewAll",
+        "multiTenancySides": 2,
+        "displayName": "View all user working time ",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "ManageWorkingTime.ViewDetail",
+        "multiTenancySides": 2,
+        "displayName": "View my team member Working Time",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "ManageWorkingTime.Approval",
+        "multiTenancySides": 2,
+        "displayName": "Approval working time of member",
+        "isConfiguration": false,
+        "childrens": null
+      }
+    ]
+  },
+  {
+    "name": "TimesheetSupervision",
+    "multiTenancySides": 2,
+    "displayName": "Timesheet mornitoring",
+    "isConfiguration": false,
+    "childrens": [
+      {
+        "name": "TimesheetSupervision.View",
+        "multiTenancySides": 2,
+        "displayName": "View timesheets",
+        "isConfiguration": false,
+        "childrens": null
+      }
+    ]
+  }
+]

@@ -1,0 +1,288 @@
+[
+  {
+    "name": "Admin",
+    "multiTenancySides": 2,
+    "displayName": "Admin",
+    "isConfiguration": false,
+    "childrens": [
+      {
+        "name": "Report",
+        "multiTenancySides": 2,
+        "displayName": "Report",
+        "isConfiguration": false,
+        "childrens": [
+          {
+            "name": "Report.InternsInfo",
+            "multiTenancySides": 2,
+            "displayName": "Interns info",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Report.InternsInfo.View",
+                "multiTenancySides": 2,
+                "displayName": "View interns info",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Report.InternsInfo.ViewLevelIntern",
+                "multiTenancySides": 2,
+                "displayName": "View level intern",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Report.NormalWorking",
+            "multiTenancySides": 2,
+            "displayName": "Normal working",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Report.NormalWorking.View",
+                "multiTenancySides": 2,
+                "displayName": "View normal working",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Report.NormalWorking.Export",
+                "multiTenancySides": 2,
+                "displayName": "Export excel",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Report.NormalWorking.LockUnlockTimesheet",
+                "multiTenancySides": 2,
+                "displayName": "Lock/unlock timesheet",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Report.OverTime",
+            "multiTenancySides": 2,
+            "displayName": "Over time",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Report.OverTime.View",
+                "multiTenancySides": 2,
+                "displayName": "View overtime",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Report.KomuTracker",
+            "multiTenancySides": 2,
+            "displayName": "Komu tracker",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Report.KomuTracker.View",
+                "multiTenancySides": 2,
+                "displayName": "View Komu tracker",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "Report.TardinessLeaveEarly",
+            "multiTenancySides": 2,
+            "displayName": "Tardisness / leave early",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "Report.TardinessLeaveEarly.View",
+                "multiTenancySides": 2,
+                "displayName": "View user tardiness or leave early",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Report.TardinessLeaveEarly.GetData",
+                "multiTenancySides": 2,
+                "displayName": "Get data from FaceID",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Report.TardinessLeaveEarly.ExportExcel",
+                "multiTenancySides": 2,
+                "displayName": "Export excel",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "Report.TardinessLeaveEarly.Edit",
+                "multiTenancySides": 2,
+                "displayName": "Edit checkin, checkout time of user",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "ProjectManagementBranchDirectors",
+        "multiTenancySides": 2,
+        "displayName": "Project Management For Branch Directors",
+        "isConfiguration": false,
+        "childrens": [
+          {
+            "name": "ProjectManagementBranchDirectors.ManageUserForBranchs",
+            "multiTenancySides": 2,
+            "displayName": "Manage User For Branchs",
+            "isConfiguration": false,
+            "childrens": [
+              {
+                "name": "ProjectManagementBranchDirectors.ManageUserForBranchs.ViewAllBranchs",
+                "multiTenancySides": 2,
+                "displayName": "View User from all branchs",
+                "isConfiguration": false,
+                "childrens": null
+              },
+              {
+                "name": "ProjectManagementBranchDirectors.ManageUserForBranchs.ViewMyBranch",
+                "multiTenancySides": 2,
+                "displayName": "View User from my branch",
+                "isConfiguration": false,
+                "childrens": null
+              }
+            ]
+          },
+          {
+            "name": "ProjectManagementBranchDirectors.ManageUserProjectForBranchs",
+            "multiTenancySides": 2,
+            "displayName": "Manage User Project For Branchs",
+            "isConfiguration": false,
+            "childrens": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Timesheet",
+    "multiTenancySides": 2,
+    "displayName": "Manage timesheet",
+    "isConfiguration": false,
+    "childrens": [
+      {
+        "name": "Timesheet.View",
+        "multiTenancySides": 2,
+        "displayName": "View timesheets",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "Timesheet.ViewStatus",
+        "multiTenancySides": 2,
+        "displayName": "View status timesheets",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "Timesheet.Approval",
+        "multiTenancySides": 2,
+        "displayName": "Approval timesheet",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "Timesheet.Export",
+        "multiTenancySides": 2,
+        "displayName": "Export excel",
+        "isConfiguration": false,
+        "childrens": null
+      }
+    ]
+  },
+  {
+    "name": "AbsenceDayByProject",
+    "multiTenancySides": 2,
+    "displayName": "Manage request off/remote/onsite",
+    "isConfiguration": false,
+    "childrens": [
+      {
+        "name": "AbsenceDayByProject.View",
+        "multiTenancySides": 2,
+        "displayName": "View users leave/remote/onsite by project",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "AbsenceDayByProject.ViewByBranch",
+        "multiTenancySides": 2,
+        "displayName": "View users leave/remote/onsite by branch",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "AbsenceDayByProject.Approval",
+        "multiTenancySides": 2,
+        "displayName": "Approval requests",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "AbsenceDayByProject.ViewDetail",
+        "multiTenancySides": 2,
+        "displayName": "View detail request",
+        "isConfiguration": false,
+        "childrens": null
+      }
+    ]
+  },
+  {
+    "name": "ManageWorkingTime",
+    "multiTenancySides": 2,
+    "displayName": "Manage working time",
+    "isConfiguration": false,
+    "childrens": [
+      {
+        "name": "ManageWorkingTime.ViewAll",
+        "multiTenancySides": 2,
+        "displayName": "View all user working time ",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "ManageWorkingTime.ViewDetail",
+        "multiTenancySides": 2,
+        "displayName": "View my team member Working Time",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "ManageWorkingTime.Approval",
+        "multiTenancySides": 2,
+        "displayName": "Approval working time of member",
+        "isConfiguration": false,
+        "childrens": null
+      }
+    ]
+  },
+  {
+    "name": "TimesheetSupervision",
+    "multiTenancySides": 2,
+    "displayName": "Timesheet mornitoring",
+    "isConfiguration": false,
+    "childrens": [
+      {
+        "name": "TimesheetSupervision.View",
+        "multiTenancySides": 2,
+        "displayName": "View timesheets",
+        "isConfiguration": false,
+        "childrens": null
+      }
+    ]
+  }
+]
