@@ -10,4 +10,5 @@ import java.util.Optional;
 public interface ClientRepository extends JpaRepository<Client, Long> {
     Optional<Client> findByCode(String code);
     boolean existsByCode(String code);
+    Optional<Client> findByCodeOrNameContainingIgnoreCase(String code, String name);
 }
