@@ -25,6 +25,8 @@ public enum ErrorCode {
     PERMISSION_INVALID_PARENT(4015, "Invalid parent", HttpStatus.BAD_REQUEST),
     ROLE_EXISTED(4016, "This role already exists", HttpStatus.BAD_REQUEST),
     ROLE_NOT_FOUND(4017, "This role does not exist", HttpStatus.NOT_FOUND),
+    CLIENT_EXISTED(4018, "Client already exists", HttpStatus.BAD_REQUEST),
+    CLIENT_NOT_FOUND(4019, "Client does not exist", HttpStatus.NOT_FOUND),
     ;
 
     private final int code;
