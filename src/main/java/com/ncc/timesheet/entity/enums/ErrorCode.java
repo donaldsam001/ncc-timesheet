@@ -8,15 +8,24 @@ public enum ErrorCode {
     UNCATEGORIZED_EXCEPTION(4000, "Uncategorized error", HttpStatus.BAD_REQUEST),
     UNAUTHENTICATED(4001, "Unauthenticated", HttpStatus.UNAUTHORIZED),
 
-    INVALID_TOKEN(4002, "Invalid token.", HttpStatus.BAD_REQUEST),
+    INVALID_TOKEN(4002, "Invalid token.", HttpStatus.FORBIDDEN),
     INVALID_KEY(4003, "Invalid massage key.", HttpStatus.BAD_REQUEST),
     USERNAME_INVALID(4004, "Username must have {min} -> 20 characters.", HttpStatus.BAD_REQUEST),
     PASSWORD_INVALID(4005, "Password must be at least 8 characters, contain A-z, !@#...", HttpStatus.BAD_REQUEST),
     INVALID_NAME(4006, "Just use A-> z characters.", HttpStatus.BAD_REQUEST),
     INVALID_EMAIL(4007, "Email must include @, and size <= 40.", HttpStatus.BAD_REQUEST),
     INVALID_PHONE(4008, "Phone numbers must have {min} -> 11 numbers.", HttpStatus.BAD_REQUEST),
-    USER_NOT_EXISTED(4009, "User is not existed.", HttpStatus.BAD_REQUEST),
-    USER_IS_INACTIVE(4010, "User is inactive.", HttpStatus.BAD_REQUEST);
+    USER_NOT_EXISTED(4009, "User is not existed.", HttpStatus.NOT_FOUND),
+    USER_EXISTED(40011, "User already exists.", HttpStatus.BAD_REQUEST),
+    USER_IS_INACTIVE(4010, "User is inactive.", HttpStatus.BAD_REQUEST),
+    INVALID_ROLE(4012, "This role is invalid.", HttpStatus.FORBIDDEN),
+    PERMISSION_EXISTED(4013, "This permission is existed", HttpStatus.BAD_REQUEST),
+    PERMISSION_NOT_FOUND(4014, "This permission is not existed", HttpStatus.NOT_FOUND),
+    PERMISSION_HAS_CHILDREN(4014, "This permission has children", HttpStatus.BAD_REQUEST),
+    PERMISSION_INVALID_PARENT(4015, "Invalid parent", HttpStatus.BAD_REQUEST),
+    ROLE_EXISTED(4016, "This role already exists", HttpStatus.BAD_REQUEST),
+    ROLE_NOT_FOUND(4017, "This role does not exist", HttpStatus.NOT_FOUND),
+    ;
 
     private final int code;
     private final String description;

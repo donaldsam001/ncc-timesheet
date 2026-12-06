@@ -1,0 +1,132 @@
+[
+  {
+    "name": "MyProfile",
+    "multiTenancySides": 2,
+    "displayName": "My profile",
+    "isConfiguration": false,
+    "childrens": [
+      {
+        "name": "MyProfile.View",
+        "multiTenancySides": 2,
+        "displayName": "View",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "MyProfile.RequestUpdateInfo",
+        "multiTenancySides": 2,
+        "displayName": "Request Update Info",
+        "isConfiguration": false,
+        "childrens": null
+      }
+    ]
+  },
+  {
+    "name": "MyTimesheet",
+    "multiTenancySides": 2,
+    "displayName": "My timesheets",
+    "isConfiguration": false,
+    "childrens": [
+      {
+        "name": "MyTimesheet.View",
+        "multiTenancySides": 2,
+        "displayName": "View my timesheet by day/week",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "MyTimesheet.AddNew",
+        "multiTenancySides": 2,
+        "displayName": "Add new timesheet",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "MyTimesheet.Edit",
+        "multiTenancySides": 2,
+        "displayName": "Edit timesheet",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "MyTimesheet.Delete",
+        "multiTenancySides": 2,
+        "displayName": "Delete timesheet",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "MyTimesheet.Submit",
+        "multiTenancySides": 2,
+        "displayName": "Submit timesheet",
+        "isConfiguration": false,
+        "childrens": null
+      }
+    ]
+  },
+  {
+    "name": "MyAbsenceDay",
+    "multiTenancySides": 2,
+    "displayName": "My request off/remote/onsite",
+    "isConfiguration": false,
+    "childrens": [
+      {
+        "name": "MyAbsenceDay.View",
+        "multiTenancySides": 2,
+        "displayName": "View my off/remote/onsite requests",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "MyAbsenceDay.SendRequest",
+        "multiTenancySides": 2,
+        "displayName": "Send my leave/remote/onsite request",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "MyAbsenceDay.CancelRequest",
+        "multiTenancySides": 2,
+        "displayName": "Cancel my leave/remote/onsite request",
+        "isConfiguration": false,
+        "childrens": null
+      }
+    ]
+  },
+  {
+    "name": "MyWorkingTime",
+    "multiTenancySides": 2,
+    "displayName": "My working time",
+    "isConfiguration": false,
+    "childrens": [
+      {
+        "name": "MyWorkingTime.View",
+        "multiTenancySides": 2,
+        "displayName": "View my working time",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "MyWorkingTime.RegistrationTime",
+        "multiTenancySides": 2,
+        "displayName": "Registration new working time",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "MyWorkingTime.Edit",
+        "multiTenancySides": 2,
+        "displayName": "Edit registration working time",
+        "isConfiguration": false,
+        "childrens": null
+      },
+      {
+        "name": "MyWorkingTime.Delete",
+        "multiTenancySides": 2,
+        "displayName": "Delete registration working time",
+        "isConfiguration": false,
+        "childrens": null
+      }
+    ]
+  }
+]

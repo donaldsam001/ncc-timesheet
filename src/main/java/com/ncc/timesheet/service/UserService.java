@@ -3,10 +3,15 @@ package com.ncc.timesheet.service;
 import com.ncc.timesheet.dto.request.UserCreationRequest;
 import com.ncc.timesheet.dto.request.UserUpdateRequest;
 import com.ncc.timesheet.dto.response.UserResponse;
+import com.ncc.timesheet.entity.Role;
 import com.ncc.timesheet.entity.User;
 import com.ncc.timesheet.entity.enums.CommonStatus;
+import com.ncc.timesheet.entity.enums.ErrorCode;
+import com.ncc.timesheet.exception.ApplicationException;
 import com.ncc.timesheet.mapper.UserMapper;
+import com.ncc.timesheet.repository.RoleRepository;
 import com.ncc.timesheet.repository.UserRepository;
+import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -17,6 +22,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @RequiredArgsConstructor
@@ -26,10 +32,12 @@ public class UserService {
     UserRepository userRepository;
     UserMapper userMapper;
     BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder(10);
+    RoleRepository roleRepository;
 
+    @Transactional
     public UserResponse createUser(UserCreationRequest request){
         if(userRepository.existsByEmail(request.getEmail())){
-            throw new RuntimeException("User existed");
+            throw new ApplicationException(ErrorCode.USER_EXISTED);
         }
 
         User user = userMapper.toUser(request);
@@ -49,8 +57,10 @@ public class UserService {
         // Keep default status ACTIVE
         user.setStatus(CommonStatus.ACTIVE);
 
-        // Empty roles
-        user.setRoles(new HashSet<>());
+        // Default role
+        Role employeeRole = roleRepository.findByName("EMPLOYEE").orElseThrow(
+                () -> new ApplicationException(ErrorCode.INVALID_ROLE));
+        user.setRoles(new HashSet<>(Set.of(employeeRole)));
 
         return userMapper.toUserResponse(userRepository.save(user));
     }
@@ -101,7 +111,10 @@ public class UserService {
     }
 
     public void disableUser(Long id){
-        User user = userRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
+        User user = userRepository.findById(id).orElseThrow(() -> new  ApplicationException(ErrorCode.USER_NOT_EXISTED));
+        if (user.getStatus() == CommonStatus.INACTIVE) {
+            throw new ApplicationException(ErrorCode.USER_IS_INACTIVE);
+        }
 
         user.setStatus(CommonStatus.INACTIVE);
         userRepository.save(user);
@@ -109,7 +122,10 @@ public class UserService {
     }
 
     public void enableUser(Long id){
-        User user = userRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
+        User user = userRepository.findById(id).orElseThrow(() -> new ApplicationException(ErrorCode.USER_NOT_EXISTED));
+        if (user.getStatus() == CommonStatus.ACTIVE) {
+            throw new RuntimeException("User is active");
+        }
 
         user.setStatus(CommonStatus.ACTIVE);
         userRepository.save(user);
