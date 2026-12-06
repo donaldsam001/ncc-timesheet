@@ -28,6 +28,16 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(apiResponse);
     }
 
+    @ExceptionHandler(value = ApplicationException.class)
+    ResponseEntity<ApiResponse> handlingAppException(ApplicationException exception) {
+        ApiResponse apiResponse = new ApiResponse();
+        ErrorCode errorCode = exception.getErrorCode();
+
+        apiResponse.setCode(errorCode.getCode());
+        apiResponse.setMessage(errorCode.getDescription());
+        return ResponseEntity.badRequest().body(apiResponse);
+    }
+
     @ExceptionHandler(value = MethodArgumentNotValidException.class)
     ResponseEntity<ApiResponse> handlingValidation(MethodArgumentNotValidException exception) {
         String enumKey = exception.getFieldError().getDefaultMessage();
