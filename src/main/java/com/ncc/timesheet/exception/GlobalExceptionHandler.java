@@ -40,17 +40,25 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(value = MethodArgumentNotValidException.class)
     ResponseEntity<ApiResponse> handlingValidation(MethodArgumentNotValidException exception) {
-        String enumKey = exception.getFieldError().getDefaultMessage();
+        var fieldError = exception.getBindingResult()
+                .getFieldErrors()
+                .getFirst();
+        String enumKey = fieldError.getDefaultMessage();
 
-        ErrorCode errorCode = ErrorCode.INVALID_KEY;
-
-        Map<String, Object> attribute = null;
+        ErrorCode errorCode;
 
         try {
             errorCode = ErrorCode.valueOf(enumKey);
-            var constraintViolation = exception.getBindingResult().getAllErrors().getFirst().unwrap(ConstraintViolation.class);
-            attribute = constraintViolation.getConstraintDescriptor().getAttributes();
-            log.info(attribute.toString());
+        } catch (IllegalArgumentException | NullPointerException e) {
+            errorCode = ErrorCode.INVALID_KEY;
+        }
+
+        Map<String, Object> attributes = null;
+
+        try {
+            var constraintViolation = fieldError.unwrap(ConstraintViolation.class);
+            attributes = constraintViolation.getConstraintDescriptor().getAttributes();
+            log.info(attributes.toString());
         } catch (IllegalArgumentException e) {
             throw new RuntimeException(e.getMessage());
         }
@@ -58,10 +66,11 @@ public class GlobalExceptionHandler {
         ApiResponse apiResponse = new ApiResponse();
         apiResponse.setCode(errorCode.getCode());
         apiResponse.setMessage(
-                Objects.nonNull(attribute)
-                ? mapAttribute(errorCode.getDescription(), attribute)
+                attributes != null
+                ? mapAttribute(errorCode.getDescription(), attributes)
                 :errorCode.getDescription());
-        return ResponseEntity.badRequest().body(apiResponse);
+        return ResponseEntity.status(errorCode.getStatus())
+                .body(apiResponse);
     }
 
     private String mapAttribute(String message, Map<String, Object> attributes) {

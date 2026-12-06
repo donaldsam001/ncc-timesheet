@@ -14,7 +14,7 @@ public class ClientCreationRequest {
     @Size(min=6, max= 10, message = "Client code must be at least 6 characters")
     String code;
 
-    @Pattern(regexp = "^[A-Za-z]+$", message = "Last name must contain only letters")
+    @Pattern(regexp = "^\\p{L}+(?:\\s+\\p{L}+)*$", message = "INVALID_NAME")
     String name;
 
     @Size(min=2, message = "Client code must be at least 2 characters")

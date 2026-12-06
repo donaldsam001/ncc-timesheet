@@ -12,7 +12,7 @@ public enum ErrorCode {
     INVALID_KEY(4003, "Invalid massage key.", HttpStatus.BAD_REQUEST),
     USERNAME_INVALID(4004, "Username must have {min} -> 20 characters.", HttpStatus.BAD_REQUEST),
     PASSWORD_INVALID(4005, "Password must be at least 8 characters, contain A-z, !@#...", HttpStatus.BAD_REQUEST),
-    INVALID_NAME(4006, "Just use A-> z characters.", HttpStatus.BAD_REQUEST),
+    INVALID_NAME(4006, "Name must contain only letters and space.", HttpStatus.BAD_REQUEST),
     INVALID_EMAIL(4007, "Email must include @, and size <= 40.", HttpStatus.BAD_REQUEST),
     INVALID_PHONE(4008, "Phone numbers must have {min} -> 11 numbers.", HttpStatus.BAD_REQUEST),
     USER_NOT_EXISTED(4009, "User is not existed.", HttpStatus.NOT_FOUND),
