@@ -1,6 +1,7 @@
 package com.ncc.timesheet.service;
 
 import com.ncc.timesheet.dto.request.ClientCreationRequest;
+import com.ncc.timesheet.dto.request.ClientUpdateRequest;
 import com.ncc.timesheet.dto.response.ClientResponse;
 import com.ncc.timesheet.dto.response.UserResponse;
 import com.ncc.timesheet.entity.Client;
@@ -16,6 +17,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -29,7 +31,7 @@ public class ClientService {
     public List<ClientResponse> getClients(){
         List<Client> clients = clientRepository.findAll();
         return clients.stream()
-                .map(clientMapper::toClientResponse) // = .map(user -> userMapper.toUserResponse(user))
+                .map(clientMapper::toClientResponse)
                 .toList();
     }
 
@@ -38,13 +40,13 @@ public class ClientService {
             throw new  ApplicationException(ErrorCode.CLIENT_EXISTED);
         }
 
-
         Client client = clientMapper.toClient(request);
+        client.setCreatedAt(LocalDateTime.now());
 
         return clientMapper.toClientResponse(clientRepository.save(client));
     }
 
-    public ClientResponse updateClient(ClientCreationRequest request) {
+    public ClientResponse updateClient(ClientUpdateRequest request) {
         Client client = clientRepository.findByCode(request.getCode()).orElseThrow(
                 () -> new ApplicationException(ErrorCode.CLIENT_NOT_FOUND)
         );
@@ -64,6 +66,7 @@ public class ClientService {
         if (request.getAddress() != null) {
             client.setName(request.getAddress());
         }
+        client.setUpdatedAt(LocalDateTime.now());
 
         return clientMapper.toClientResponse(clientRepository.save(client));
     }
@@ -78,6 +81,7 @@ public class ClientService {
         }
 
         client.setStatus(CommonStatus.INACTIVE);
+        client.setUpdatedAt(LocalDateTime.now());
         clientRepository.save(client);
         log.info("Disable client " + client.getId());
 

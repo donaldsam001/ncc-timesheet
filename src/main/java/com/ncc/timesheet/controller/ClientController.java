@@ -1,9 +1,11 @@
 package com.ncc.timesheet.controller;
 
 import com.ncc.timesheet.dto.request.ClientCreationRequest;
+import com.ncc.timesheet.dto.request.ClientUpdateRequest;
 import com.ncc.timesheet.dto.response.ApiResponse;
 import com.ncc.timesheet.dto.response.ClientResponse;
 import com.ncc.timesheet.service.ClientService;
+import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -21,7 +23,7 @@ public class ClientController {
 
     @PostMapping()
     @PreAuthorize("hasAnyRole('PROJECT_MANAGER', 'ADMIN')")
-    public ApiResponse<ClientResponse> createClient(@RequestBody ClientCreationRequest request){
+    public ApiResponse<ClientResponse> createClient(@RequestBody @Valid ClientCreationRequest request){
         return  ApiResponse.<ClientResponse>builder()
                 .result(clientService.createClient(request))
                 .build();
@@ -34,4 +36,24 @@ public class ClientController {
                 .result(clientService.getClients())
                 .build();
     }
+
+    @PatchMapping("/{id}")
+    @PreAuthorize("hasAnyRole('PROJECT_MANAGER', 'ADMIN')")
+    public ApiResponse<ClientResponse> updateClient(
+            @PathVariable Long id,
+            @RequestBody @Valid ClientUpdateRequest request){
+        return  ApiResponse.<ClientResponse>builder()
+                .result(clientService.updateClient(request))
+                .build();
+    }
+
+    @PostMapping("/{id}")
+    @PreAuthorize("hasAnyRole('PROJECT_MANAGER', 'ADMIN')")
+    public ApiResponse removeClient(@PathVariable Long id){
+        clientService.removeClient(id);
+        return  ApiResponse.builder()
+                .message("Remove client "+ id)
+                .build();
+    }
+
 }
