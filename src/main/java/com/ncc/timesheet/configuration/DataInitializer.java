@@ -1,7 +1,11 @@
 package com.ncc.timesheet.configuration;
 
-import com.ncc.timesheet.entity.User;
+import com.ncc.timesheet.entity.*;
 import com.ncc.timesheet.entity.enums.CommonStatus;
+import com.ncc.timesheet.entity.enums.ErrorCode;
+import com.ncc.timesheet.exception.ApplicationException;
+import com.ncc.timesheet.mapper.TaskMapper;
+import com.ncc.timesheet.repository.TaskRepository;
 import com.ncc.timesheet.repository.UserRepository;
 import io.github.cdimascio.dotenv.Dotenv;
 import lombok.AccessLevel;
@@ -9,9 +13,6 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import tools.jackson.databind.ObjectMapper;
 
-import com.ncc.timesheet.entity.Permission;
-import com.ncc.timesheet.entity.Role;
-import com.ncc.timesheet.entity.RolePermission;
 import com.ncc.timesheet.repository.PermissionRepository;
 import com.ncc.timesheet.repository.RoleRepository;
 import tools.jackson.databind.JsonNode;
@@ -26,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -39,7 +41,8 @@ import java.util.Set;
 @Slf4j
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class DataInitializer implements ApplicationRunner {
-
+    TaskRepository taskRepository;
+    TaskMapper taskMapper;
     PermissionRepository permissionRepository;
     RoleRepository roleRepository;
     ObjectMapper objectMapper;
@@ -80,6 +83,37 @@ public class DataInitializer implements ApplicationRunner {
                 "permissions/TEAM_LEADER.json");
 
         log.info("Role and permission initialization completed.");
+
+        initTask(
+                "Coding",
+                "Implementing new features, writing code, and maintaining software."
+        );
+
+        initTask(
+                "Testing",
+                "Performing unit testing, integration testing, and bug verification."
+        );
+
+        initTask(
+                "Project Management",
+                "Planning, tracking, and managing project activities and progress."
+        );
+
+        initTask(
+                "Meeting",
+                "Attending team meetings, sprint planning, and project discussions."
+        );
+
+        initTask(
+                "Documenting",
+                "Writing technical documentation, API documentation, and project reports."
+        );
+
+        initTask(
+                "Code Review",
+                "Reviewing source code, identifying issues, and providing feedback."
+        );
+        log.info("Task initialization completed.");
 
         initAdminUser();
     }
@@ -224,5 +258,21 @@ public class DataInitializer implements ApplicationRunner {
         admin.getRoles().add(adminRole);
         userRepository.save(admin);
         log.info("Admin is initialized.");
+    }
+
+    private void initTask(String taskName, String description){
+        if(taskRepository.existsByNameIgnoreCase(taskName)) {
+            log.info("Task already exists, skipping initialization: {}", taskName);
+            return;
+        }
+
+        Task task = Task.builder()
+                .name(taskName)
+                .description(description)
+                .status(CommonStatus.ACTIVE)
+                .createdAt(LocalDateTime.now())
+                .build();
+        taskRepository.save(task);
+        log.info("Initialize task: {}", taskName);
     }
 }
