@@ -29,6 +29,8 @@ public enum ErrorCode {
     CLIENT_NOT_FOUND(4019, "Client does not exist", HttpStatus.NOT_FOUND),
     TASK_EXISTED(4020, "Task already exists", HttpStatus.BAD_REQUEST),
     TASK_NOT_FOUND(4021, "Task does not exist", HttpStatus.NOT_FOUND),
+    LEAVE_TYPE_EXISTED(4022, "Leave type already exists", HttpStatus.BAD_REQUEST),
+    LEAVE_TYPE_NOT_FOUND(4023, "Leave type does not exist", HttpStatus.NOT_FOUND),
     ;
 
     private final int code;
