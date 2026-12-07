@@ -71,6 +71,17 @@ public class ClientService {
         return clientMapper.toClientResponse(clientRepository.save(client));
     }
 
+    public ClientResponse searchClient(String keyword){
+        Client client = clientRepository.findByCodeOrNameContainingIgnoreCase(keyword, keyword)
+                .orElseThrow(()-> new ApplicationException(ErrorCode.CLIENT_NOT_FOUND));
+
+        return ClientResponse.builder()
+                .code(client.getCode())
+                .name(client.getName())
+                .address(client.getAddress())
+                .build();
+    }
+
     public void removeClient(Long id){
         Client client = clientRepository.findById(id).orElseThrow(
                 () -> new ApplicationException(ErrorCode.CLIENT_NOT_FOUND)

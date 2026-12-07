@@ -6,6 +6,7 @@ import com.ncc.timesheet.dto.response.ApiResponse;
 import com.ncc.timesheet.dto.response.ClientResponse;
 import com.ncc.timesheet.service.ClientService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -47,7 +48,15 @@ public class ClientController {
                 .build();
     }
 
-    @PostMapping("/{id}")
+    @GetMapping("/search")
+    @PreAuthorize("hasAnyRole('PROJECT_MANAGER', 'ADMIN')")
+    public ApiResponse<ClientResponse> searchClient(@RequestParam @NotBlank String keyword){
+        return  ApiResponse.<ClientResponse>builder()
+                .result(clientService.searchClient(keyword))
+                .build();
+    }
+
+    @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('PROJECT_MANAGER', 'ADMIN')")
     public ApiResponse removeClient(@PathVariable Long id){
         clientService.removeClient(id);
