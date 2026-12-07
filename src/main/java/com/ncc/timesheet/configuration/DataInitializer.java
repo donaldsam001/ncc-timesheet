@@ -5,16 +5,13 @@ import com.ncc.timesheet.entity.enums.CommonStatus;
 import com.ncc.timesheet.entity.enums.ErrorCode;
 import com.ncc.timesheet.exception.ApplicationException;
 import com.ncc.timesheet.mapper.TaskMapper;
-import com.ncc.timesheet.repository.TaskRepository;
-import com.ncc.timesheet.repository.UserRepository;
+import com.ncc.timesheet.repository.*;
 import io.github.cdimascio.dotenv.Dotenv;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import tools.jackson.databind.ObjectMapper;
 
-import com.ncc.timesheet.repository.PermissionRepository;
-import com.ncc.timesheet.repository.RoleRepository;
 import tools.jackson.databind.JsonNode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,7 +39,7 @@ import java.util.Set;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class DataInitializer implements ApplicationRunner {
     TaskRepository taskRepository;
-    TaskMapper taskMapper;
+    LeaveTypeRepository leaveTypeRepository;
     PermissionRepository permissionRepository;
     RoleRepository roleRepository;
     ObjectMapper objectMapper;
@@ -55,9 +52,18 @@ public class DataInitializer implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) throws Exception {
-
         log.info("Starting role and permission initialization...");
 
+        initializeRoles();
+
+        initTasks();
+
+        initLeaveTypes();
+
+        initAdminUser();
+    }
+
+    private void initializeRoles() throws IOException {
         initializeRole("ADMIN",
                 "System administrator",
                 "permissions/ADMIN.json");
@@ -81,41 +87,7 @@ public class DataInitializer implements ApplicationRunner {
         initializeRole("TEAM_LEADER",
                 "Team leader",
                 "permissions/TEAM_LEADER.json");
-
         log.info("Role and permission initialization completed.");
-
-        initTask(
-                "Coding",
-                "Implementing new features, writing code, and maintaining software."
-        );
-
-        initTask(
-                "Testing",
-                "Performing unit testing, integration testing, and bug verification."
-        );
-
-        initTask(
-                "Project Management",
-                "Planning, tracking, and managing project activities and progress."
-        );
-
-        initTask(
-                "Meeting",
-                "Attending team meetings, sprint planning, and project discussions."
-        );
-
-        initTask(
-                "Documenting",
-                "Writing technical documentation, API documentation, and project reports."
-        );
-
-        initTask(
-                "Code Review",
-                "Reviewing source code, identifying issues, and providing feedback."
-        );
-        log.info("Task initialization completed.");
-
-        initAdminUser();
     }
 
     private void initializeRole(String roleName, String description, String resourcePath) throws IOException {
@@ -260,6 +232,39 @@ public class DataInitializer implements ApplicationRunner {
         log.info("Admin is initialized.");
     }
 
+    private void initTasks(){
+        initTask(
+                "Coding",
+                "Implementing new features, writing code, and maintaining software."
+        );
+
+        initTask(
+                "Testing",
+                "Performing unit testing, integration testing, and bug verification."
+        );
+
+        initTask(
+                "Project Management",
+                "Planning, tracking, and managing project activities and progress."
+        );
+
+        initTask(
+                "Meeting",
+                "Attending team meetings, sprint planning, and project discussions."
+        );
+
+        initTask(
+                "Documenting",
+                "Writing technical documentation, API documentation, and project reports."
+        );
+
+        initTask(
+                "Code Review",
+                "Reviewing source code, identifying issues, and providing feedback."
+        );
+        log.info("Task initialization completed.");
+    }
+
     private void initTask(String taskName, String description){
         if(taskRepository.existsByNameIgnoreCase(taskName)) {
             log.info("Task already exists, skipping initialization: {}", taskName);
@@ -274,5 +279,66 @@ public class DataInitializer implements ApplicationRunner {
                 .build();
         taskRepository.save(task);
         log.info("Initialize task: {}", taskName);
+    }
+
+    private void initLeaveTypes() {
+        initLeaveType(
+                "Marriage Leave",
+                3,
+                "Leave granted to an employee for their own marriage."
+        );
+
+        initLeaveType(
+                "Maternity Leave - Natural Birth",
+                180,
+                "Maternity leave for an employee giving birth naturally."
+        );
+
+        initLeaveType(
+                "Maternity Leave - Cesarean Section",
+                180,
+                "Maternity leave for an employee giving birth via cesarean section."
+        );
+
+        initLeaveType(
+                "Maternity Leave - Natural Birth of Twins",
+                195,
+                "Maternity leave for an employee giving birth to twins naturally."
+        );
+
+        initLeaveType(
+                "Maternity Leave - Cesarean Section of Twins",
+                195,
+                "Maternity leave for an employee giving birth to twins via cesarean section."
+        );
+
+        initLeaveType(
+                "Paternity Leave - Natural Birth",
+                5,
+                "Leave granted to a male employee when their spouse gives birth naturally."
+        );
+
+        initLeaveType(
+                "Paternity Leave - Cesarean Section",
+                7,
+                "Leave granted to a male employee when their spouse gives birth via cesarean section."
+        );
+    }
+
+    private void initLeaveType(String name, Integer daysAllowed, String description){
+        if (leaveTypeRepository.existsByNameIgnoreCase(name)){
+            log.info("Leave type already exists, skipping initialization: {}", name);
+            return;
+        }
+
+        LeaveType leaveType = LeaveType.builder()
+                .name(name)
+                .daysAllowed(daysAllowed)
+                .description(description)
+                .status(CommonStatus.ACTIVE)
+                .createdAt(LocalDateTime.now())
+                .build();
+        leaveTypeRepository.save(leaveType);
+        log.info("Initialize leave type {}", name);
     }
 }
