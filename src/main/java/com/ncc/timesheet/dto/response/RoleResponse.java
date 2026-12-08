@@ -3,6 +3,8 @@ package com.ncc.timesheet.dto.response;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
+import java.time.LocalDateTime;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -12,5 +14,6 @@ public class RoleResponse {
     Long id;
     String name;
     String description;
-
+    LocalDateTime createdAt;
+    LocalDateTime updatedAt;
 }

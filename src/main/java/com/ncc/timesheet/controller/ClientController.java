@@ -58,9 +58,9 @@ public class ClientController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('PROJECT_MANAGER', 'ADMIN')")
-    public ApiResponse removeClient(@PathVariable Long id){
+    public ApiResponse<Void> removeClient(@PathVariable Long id){
         clientService.removeClient(id);
-        return  ApiResponse.builder()
+        return  ApiResponse.<Void>builder()
                 .message("Remove client "+ id)
                 .build();
     }
