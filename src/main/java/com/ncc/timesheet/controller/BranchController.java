@@ -59,9 +59,9 @@ public class BranchController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ApiResponse deleteBranch(@PathVariable Long id){
+    public ApiResponse<Void> deleteBranch(@PathVariable Long id){
         branchService.deleteBranch(id);
-        return ApiResponse.builder()
+        return ApiResponse.<Void>builder()
                 .message("Delete branch "+ id)
                 .build();
     }

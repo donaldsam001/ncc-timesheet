@@ -4,6 +4,7 @@ import com.ncc.timesheet.entity.enums.CommonStatus;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 @Data
@@ -12,19 +13,15 @@ import java.time.LocalTime;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class BranchResponse {
-    private String code;
-
-    private String name;
-
-    private String displayName;
-
-    private LocalTime morningStart;
-
-    private LocalTime morningEnd;
-
-    private LocalTime afternoonStart;
-
-    private LocalTime afternoonEnd;
-
-    private CommonStatus status;
+    Long id;
+    String code;
+    String name;
+    String displayName;
+    LocalTime morningStart;
+    LocalTime morningEnd;
+    LocalTime afternoonStart;
+    LocalTime afternoonEnd;
+    CommonStatus status;
+    LocalDateTime createdAt;
+    LocalDateTime updatedAt;
 }

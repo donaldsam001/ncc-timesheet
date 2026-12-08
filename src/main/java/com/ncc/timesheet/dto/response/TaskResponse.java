@@ -4,6 +4,8 @@ import com.ncc.timesheet.entity.enums.CommonStatus;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
+import java.time.LocalDateTime;
+
 @Builder
 @Data
 @NoArgsConstructor
@@ -14,4 +16,6 @@ public class TaskResponse {
     String name;
     String description;
     CommonStatus status;
+    LocalDateTime createdAt;
+    LocalDateTime updatedAt;
 }

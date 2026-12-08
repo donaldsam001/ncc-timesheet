@@ -47,8 +47,11 @@ public class UserController {
 
 //    @PreAuthorize("hasAuthority('Admin.Users.Delete')")
     @PreAuthorize("@permissionService.hasPermission(authentication, 'Admin.Users.Delete')")
-    @PostMapping("/{id}")
-    public void disableUser(@PathVariable Long id){
+    @DeleteMapping("/{id}")
+    public ApiResponse<Void> disableUser(@PathVariable Long id){
         userService.disableUser(id);
+        return ApiResponse.<Void>builder()
+                .message("Delete user "+ id)
+                .build();
     }
 }

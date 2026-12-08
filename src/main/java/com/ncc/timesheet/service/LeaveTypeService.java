@@ -69,6 +69,8 @@ public class LeaveTypeService {
     public void deactivateLeaveType(Long id) {
         LeaveType leaveType = findLeaveType(id);
         leaveType.setStatus(CommonStatus.INACTIVE);
+        leaveType.setUpdatedAt(LocalDateTime.now());
+
         leaveTypeRepository.save(leaveType);
     }
 

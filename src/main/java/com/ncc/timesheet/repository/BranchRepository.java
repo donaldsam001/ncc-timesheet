@@ -8,6 +8,6 @@ import java.util.Optional;
 
 @Repository
 public interface BranchRepository extends JpaRepository<Branch, Long> {
-    Optional<Branch> findByDisplayName(String displayName);
-    boolean existsByDisplayName(String name);
+    Optional<Branch> findByCode(String code);
+    boolean existsByCode(String code);
 }

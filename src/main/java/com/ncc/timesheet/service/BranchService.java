@@ -27,10 +27,11 @@ public class BranchService {
     BranchRepository branchRepository;
 
     public BranchResponse createBranch(BranchCreationRequest request){
-        if(branchRepository.existsByDisplayName(request.getDisplayName()))
+        if(branchRepository.existsByCode(request.getCode()))
             throw new ApplicationException(ErrorCode.BRANCH_EXISTED);
 
         Branch branch = branchMapper.toBranch(request);
+        branch.setStatus(CommonStatus.ACTIVE);
         branch.setCreatedAt(LocalDateTime.now());
 
         return branchMapper.toBranchResponse(branchRepository.save(branch));
@@ -88,6 +89,7 @@ public class BranchService {
         Branch branch = findBranch(id);
         branch.setStatus(CommonStatus.INACTIVE);
         branch.setUpdatedAt(LocalDateTime.now());
+        branchRepository.save(branch);
 
 //        branchRepository.delete(branch);
     }
