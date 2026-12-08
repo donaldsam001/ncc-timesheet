@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -26,15 +27,19 @@ public class BranchService {
     BranchMapper branchMapper;
     BranchRepository branchRepository;
 
+    @Transactional
     public BranchResponse createBranch(BranchCreationRequest request){
         if(branchRepository.existsByCode(request.getCode()))
             throw new ApplicationException(ErrorCode.BRANCH_EXISTED);
 
         Branch branch = branchMapper.toBranch(request);
         branch.setStatus(CommonStatus.ACTIVE);
-        branch.setCreatedAt(LocalDateTime.now());
+        Branch savedBranch = branchRepository.save(branch);
 
-        return branchMapper.toBranchResponse(branchRepository.save(branch));
+        log.info("Entity createdAt: {}", savedBranch.getCreatedAt());
+        log.info("Entity updatedAt: {}", savedBranch.getUpdatedAt());
+
+        return branchMapper.toBranchResponse(savedBranch);
     }
 
     public List<BranchResponse> getBranches(){
@@ -49,6 +54,7 @@ public class BranchService {
         return branchMapper.toBranchResponse(branch);
     }
 
+    @Transactional
     public BranchResponse updateBranch(Long id, BranchUpdateRequest request){
         Branch branch = findBranch(id);
 
@@ -80,15 +86,16 @@ public class BranchService {
             branch.setAfternoonEnd(request.getAfternoonEnd());
         }
 
-        branch.setUpdatedAt(LocalDateTime.now());
+        Branch savedBranch = branchRepository.save(branch);
 
-        return branchMapper.toBranchResponse(branchRepository.save(branch));
+        return branchMapper.toBranchResponse(savedBranch);
     }
 
+    @Transactional
     public void deleteBranch(Long id){
         Branch branch = findBranch(id);
         branch.setStatus(CommonStatus.INACTIVE);
-        branch.setUpdatedAt(LocalDateTime.now());
+
         branchRepository.save(branch);
 
 //        branchRepository.delete(branch);
