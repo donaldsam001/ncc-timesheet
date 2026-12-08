@@ -31,9 +31,10 @@ public enum ErrorCode {
     TASK_NOT_FOUND(4021, "Task does not exist", HttpStatus.NOT_FOUND),
     LEAVE_TYPE_EXISTED(4022, "Leave type already exists", HttpStatus.BAD_REQUEST),
     LEAVE_TYPE_NOT_FOUND(4023, "Leave type does not exist", HttpStatus.NOT_FOUND),
-    BRANCH_EXISTED(4020, "Branch already exists", HttpStatus.BAD_REQUEST),
-    BRANCH_NOT_FOUND(4021, "Branch does not exist", HttpStatus.NOT_FOUND),
-
+    BRANCH_EXISTED(4024, "Branch already exists", HttpStatus.BAD_REQUEST),
+    BRANCH_NOT_FOUND(4025, "Branch does not exist", HttpStatus.NOT_FOUND),
+    POSITION_EXISTED(4026, "Position already exists", HttpStatus.BAD_REQUEST),
+    POSITION_NOT_FOUND(4027, "Position type does not exist", HttpStatus.NOT_FOUND)
     ;
 
     private final int code;
