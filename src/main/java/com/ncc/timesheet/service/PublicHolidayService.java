@@ -11,10 +11,13 @@ import com.ncc.timesheet.repository.PublicHolidayRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -23,18 +26,64 @@ public class PublicHolidayService {
     PublicHolidayRepository publicHolidayRepository;
     PublicHolidayMapper publicHolidayMapper;
 
+    @Transactional(readOnly = true)
+    public List<PublicHolidayResponse> getPublicHolidays(Integer year, Integer month){
+        List<PublicHoliday> holidays;
+        if (year == null && month != null) {
+            throw new IllegalArgumentException("Year is required when filtering by month");
+        }
+
+        if (month != null && (month < 1 || month > 12)) {
+            throw new IllegalArgumentException("Invalid month");
+        }
+
+        if (year == null) {
+            holidays = publicHolidayRepository.findAll(
+                    Sort.by(Sort.Direction.ASC, "holidayDate"));
+        } else {
+            LocalDate periodStart;
+            LocalDate periodEnd;
+
+            if (month != null) {
+                YearMonth yearMonth = YearMonth.of(year, month);
+                periodStart = yearMonth.atDay(1);
+                periodEnd = yearMonth.atEndOfMonth();
+            } else {
+                periodStart = LocalDate.of(year, 1, 1);
+                periodEnd = LocalDate.of(year, 12, 31);
+            }
+
+            holidays = publicHolidayRepository.findByPeriod(
+                    periodStart,
+                    periodEnd
+            );
+        }
+        return holidays.stream()
+                .map(publicHolidayMapper::toResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public PublicHolidayResponse getPublicHoliday(Long id){
+        return publicHolidayMapper.toResponse(findPublicHoliday(id));
+    }
+
     @Transactional
     public PublicHolidayResponse createPublicHoliday(PublicHolidayCreationRequest request){
+        validatePeriod(request.getHolidayDate(), request.getEndDate());
+
         if (publicHolidayRepository.existsByHolidayDate(request.getHolidayDate()))
             throw new ApplicationException(ErrorCode.PUBLIC_HOLIDAY_EXISTED);
 
-        PublicHoliday publicHoliday = publicHolidayMapper.toEntity(request);
+        PublicHoliday holiday = publicHolidayMapper.toEntity(request);
+        holiday.setNote(request.getNote().trim());
 
-        return publicHolidayMapper.toResponse(publicHolidayRepository.save(publicHoliday));
+        return publicHolidayMapper.toResponse(publicHolidayRepository.save(holiday));
     }
 
     @Transactional
     public PublicHolidayResponse updatePublicHoliday(Long id, PublicHolidayUpdateRequest request){
+        validatePeriod(request.getHolidayDate(), request.getEndDate());
         PublicHoliday publicHoliday = findPublicHoliday(id);
         LocalDate holiday = request.getHolidayDate();
         if(publicHolidayRepository.existsByHolidayDateAndIdNot(holiday, id)){
@@ -51,4 +100,9 @@ public class PublicHolidayService {
                 .orElseThrow(()-> new ApplicationException(ErrorCode.PUBLIC_HOLIDAY_NOT_FOUND));
     }
 
+    private void validatePeriod(LocalDate startDate, LocalDate endDate) {
+        if(endDate != null && endDate.isBefore(startDate)){
+            throw new IllegalArgumentException("End date must not be before start date");
+        }
+    }
 }

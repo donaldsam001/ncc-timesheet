@@ -7,7 +7,7 @@ import com.ncc.timesheet.entity.PublicHoliday;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
 
-@Mapper(componentModel = "Spring")
+@Mapper(componentModel = "spring")
 public interface PublicHolidayMapper {
     PublicHoliday toEntity(PublicHolidayCreationRequest request);
 
