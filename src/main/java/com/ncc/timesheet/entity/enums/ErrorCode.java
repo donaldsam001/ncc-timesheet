@@ -34,7 +34,9 @@ public enum ErrorCode {
     BRANCH_EXISTED(4024, "Branch already exists", HttpStatus.BAD_REQUEST),
     BRANCH_NOT_FOUND(4025, "Branch does not exist", HttpStatus.NOT_FOUND),
     POSITION_EXISTED(4026, "Position already exists", HttpStatus.BAD_REQUEST),
-    POSITION_NOT_FOUND(4027, "Position type does not exist", HttpStatus.NOT_FOUND)
+    POSITION_NOT_FOUND(4027, "Position type does not exist", HttpStatus.NOT_FOUND),
+    PUBLIC_HOLIDAY_EXISTED(4028, "Public holiday already exists", HttpStatus.BAD_REQUEST),
+    PUBLIC_HOLIDAY_NOT_FOUND(4029, "Public holiday does not exist", HttpStatus.NOT_FOUND),
     ;
 
     private final int code;
