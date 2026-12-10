@@ -42,6 +42,9 @@ public enum ErrorCode {
     PROJECT_TASK_EXISTED(4032, "Task is already assigned to this project", HttpStatus.BAD_REQUEST),
     PROJECT_TASK_NOT_FOUND(4033, "Task assignment does not exist", HttpStatus.NOT_FOUND),
     PROJECT_MEMBER_EXISTED(4034, "Member is already assigned to this project", HttpStatus.BAD_REQUEST),
+    TIMESHEET_ENTRY_NOT_FOUND(4035, "Timesheet entry does not exist", HttpStatus.NOT_FOUND),
+    TIMESHEET_ENTRY_NOT_EDITABLE(4036, "Only draft timesheet entries can be changed", HttpStatus.BAD_REQUEST),
+
     ;
 
     private final int code;
