@@ -1,6 +1,7 @@
 package com.ncc.timesheet.entity;
 
 import com.ncc.timesheet.entity.enums.TimesheetStatus;
+import com.ncc.timesheet.entity.enums.WorkingType;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
@@ -32,6 +33,10 @@ public class TimesheetEntry extends BaseEntity {
 
     @Column(columnDefinition = "TEXT")
     private String note;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private WorkingType workingType = WorkingType.NORMAL_TIME;
 
     @Enumerated(EnumType.STRING)
     @Column(length = 20)
