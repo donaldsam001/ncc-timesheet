@@ -31,18 +31,20 @@ public class SecurityConfig {
 
 
     private static final String[] PUBLIC_ENDPOINT = {
-            "/auth/login", "/auth/token", "/auth/introspect",  "/auth/logout", "/auth/refresh" // "/users",
+            "/auth/login", "/auth/token", "/auth/introspect",
+            "/auth/logout", "/auth/refresh" ,"/users",
+            "/positions", "/tasks", "/projects",
     };
 
-    private String SIGNER_KEY = dotenv.get("SIGNER_KEY");
+    private final String SIGNER_KEY = dotenv.get("SIGNER_KEY");
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception {
         httpSecurity
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(request -> request
-//                        .requestMatchers(PUBLIC_ENDPOINT).permitAll()
-                        .requestMatchers(HttpMethod.POST, PUBLIC_ENDPOINT).permitAll()
+                        .requestMatchers(PUBLIC_ENDPOINT).permitAll()
+//                        .requestMatchers(HttpMethod.POST, PUBLIC_ENDPOINT).permitAll()
                         .anyRequest().authenticated()
                 )
                 // for validating Bearer tokens automatically

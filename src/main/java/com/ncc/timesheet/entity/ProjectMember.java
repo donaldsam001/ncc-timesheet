@@ -6,7 +6,9 @@ import lombok.*;
 import lombok.experimental.SuperBuilder;
 
 @Entity
-@Table(name = "project_members")
+@Table(name = "project_members", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_project_member", columnNames = {"project_id", "user_id"})
+})
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @SuperBuilder
 public class ProjectMember extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

@@ -37,6 +37,11 @@ public enum ErrorCode {
     POSITION_NOT_FOUND(4027, "Position type does not exist", HttpStatus.NOT_FOUND),
     PUBLIC_HOLIDAY_EXISTED(4028, "Public holiday already exists", HttpStatus.BAD_REQUEST),
     PUBLIC_HOLIDAY_NOT_FOUND(4029, "Public holiday does not exist", HttpStatus.NOT_FOUND),
+    PROJECT_EXISTED(4030, "Project already exists", HttpStatus.BAD_REQUEST),
+    PROJECT_NOT_FOUND(4031, "Project does not exist", HttpStatus.NOT_FOUND),
+    PROJECT_TASK_EXISTED(4032, "Task is already assigned to this project", HttpStatus.BAD_REQUEST),
+    PROJECT_TASK_NOT_FOUND(4033, "Task assignment does not exist", HttpStatus.NOT_FOUND),
+    PROJECT_MEMBER_EXISTED(4034, "Member is already assigned to this project", HttpStatus.BAD_REQUEST),
     ;
 
     private final int code;
