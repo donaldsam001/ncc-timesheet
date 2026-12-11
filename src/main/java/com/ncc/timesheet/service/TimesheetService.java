@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -49,6 +50,7 @@ public class TimesheetService {
     }
 
 
+    @Transactional
     public TimesheetEntryResponse createTimesheetEntry(TimesheetEntryCreationRequest request){
         User user = verifyUser();
         TimesheetEntry timesheetEntry = timesheetEntryMapper.toEntity(request);
@@ -60,6 +62,7 @@ public class TimesheetService {
         return timesheetEntryMapper.toResponse(timesheetEntryRepository.save(timesheetEntry));
     }
 
+    @Transactional
     public TimesheetEntryResponse updateTimesheetEntry(Long id, TimesheetEntryUpdateRequest request){
         TimesheetEntry timesheetEntry = findOwnedTimesheet(id);
         if (timesheetEntry.getStatus() != TimesheetStatus.DRAFT) {
@@ -75,12 +78,45 @@ public class TimesheetService {
         return timesheetEntryMapper.toResponse(timesheetEntryRepository.save(timesheetEntry));
     }
 
+    @Transactional
     public void deleteTimesheetEntry(Long id) {
         TimesheetEntry timesheetEntry = findOwnedTimesheet(id);
         if (timesheetEntry.getStatus() != TimesheetStatus.DRAFT) {
             throw new ApplicationException(ErrorCode.TIMESHEET_ENTRY_NOT_EDITABLE);
         }
         timesheetEntryRepository.delete(timesheetEntry);
+    }
+
+    @Transactional
+    public List<TimesheetEntryResponse> submitTimesheets() {
+        User user = verifyUser();
+        List<TimesheetEntry> drafts = timesheetEntryRepository
+                .findAllByUser_IdAndStatus(user.getId(), TimesheetStatus.DRAFT);
+
+        if (drafts.isEmpty() || drafts.stream().anyMatch(draft -> hasMissingRequiredField(draft))) {
+            throw new ApplicationException(ErrorCode.TIMESHEET_SUBMISSION_INVALID);
+        }
+
+        LocalDateTime submittedAt = LocalDateTime.now();
+        drafts.forEach(timesheetEntry -> {
+            timesheetEntry.setStatus(TimesheetStatus.SUBMITTED);
+            timesheetEntry.setSubmittedAt(submittedAt);
+        });
+
+        return timesheetEntryRepository.saveAll(drafts).stream()
+                .map(timesheetEntryMapper::toResponse)
+                .toList();
+    }
+
+    private boolean hasMissingRequiredField(TimesheetEntry timesheetEntry) {
+        return timesheetEntry.getProject() == null
+                || timesheetEntry.getTask() == null
+                || timesheetEntry.getWorkDate() == null
+                || timesheetEntry.getHours() == null
+                || timesheetEntry.getHours().signum() <= 0
+                || timesheetEntry.getWorkingType() == null
+                || timesheetEntry.getNote() == null
+                || timesheetEntry.getNote().isBlank();
     }
 
     private TimesheetEntry findOwnedTimesheet(Long id) {

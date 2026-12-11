@@ -34,6 +34,13 @@ public class MyTimesheetController {
                 .build();
     }
 
+    @PostMapping("/submit")
+    public ApiResponse<List<TimesheetEntryResponse>> submitTimesheets() {
+        return ApiResponse.<List<TimesheetEntryResponse>>builder()
+                .result(timesheetService.submitTimesheets())
+                .build();
+    }
+
     @GetMapping("/{id}")
     public ApiResponse<TimesheetEntryResponse> getTimesheet(@PathVariable Long id) {
         return ApiResponse.<TimesheetEntryResponse>builder()
