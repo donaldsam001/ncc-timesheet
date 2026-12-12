@@ -1,8 +1,10 @@
 package com.ncc.timesheet.controller;
 
 import com.ncc.timesheet.dto.request.LeaveRequestCreationRequest;
+import com.ncc.timesheet.dto.request.LeaveRequestUpdateRequest;
 import com.ncc.timesheet.dto.response.ApiResponse;
 import com.ncc.timesheet.dto.response.LeaveRequestResponse;
+import com.ncc.timesheet.entity.AbsenceRequest;
 import com.ncc.timesheet.entity.enums.RequestStatus;
 import com.ncc.timesheet.service.LeaveRequestService;
 import jakarta.validation.Valid;
@@ -38,19 +40,20 @@ public class LeaveRequestController {
 
     // For PM role
     @PreAuthorize("hasAnyRole('PROJECT_MANAGER', 'ADMIN')")
-    @GetMapping("/{id}")
+    @GetMapping("/users/{id}")
     public ApiResponse<List<LeaveRequestResponse>> getLeaveRequests(@PathVariable Long id) {
         return ApiResponse.<List<LeaveRequestResponse>>builder()
                 .result(leaveRequestService.getLeaveRequests(id)).build();
     }
 
     // For myself
-    @GetMapping
+    @GetMapping("/me")
     public ApiResponse<List<LeaveRequestResponse>> getMyLeaveRequests() {
         return ApiResponse.<List<LeaveRequestResponse>>builder()
                 .result(leaveRequestService.getAllMyLeaveRequests()).build();
     }
 
+    // a specific request for myself
     @GetMapping("/{id}")
     public ApiResponse<LeaveRequestResponse> getLeaveRequest(@PathVariable Long id) {
         return ApiResponse.<LeaveRequestResponse>builder()
@@ -58,12 +61,12 @@ public class LeaveRequestController {
     }
 
     @PreAuthorize("hasAnyRole('PROJECT_MANAGER', 'ADMIN')")
-    @PostMapping("/{id}")
+    @PatchMapping("/{id}")
     public ApiResponse<LeaveRequestResponse> updateLeaveRequest(
             @PathVariable Long id,
-            @RequestBody RequestStatus status) {
+            @RequestBody LeaveRequestUpdateRequest request) {
         return ApiResponse.<LeaveRequestResponse>builder()
-                .result(leaveRequestService.updateLeaveRequest(id, status)).build();
+                .result(leaveRequestService.updateLeaveRequest(id, request)).build();
     }
 
     @DeleteMapping("/{id}")

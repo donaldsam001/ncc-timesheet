@@ -28,5 +28,4 @@ public class LeaveRequestResponse {
     Long approvedById;
     LocalDateTime approvedAt;
     LocalDateTime createdAt;
-    LocalDateTime updatedAt;
 }

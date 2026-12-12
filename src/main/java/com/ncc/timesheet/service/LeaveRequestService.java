@@ -83,17 +83,20 @@ public class LeaveRequestService {
     }
 
     @Transactional
-    public LeaveRequestResponse updateLeaveRequest(Long id, RequestStatus status) {
+    public LeaveRequestResponse updateLeaveRequest(Long id, LeaveRequestUpdateRequest request) {
         User user = verifyUser();
-        AbsenceRequest entity = findOwnedRequest(id);
+        AbsenceRequest entity = absenceRequestRepository.findById(id).orElseThrow(
+                ()-> new ApplicationException(ErrorCode.ABSENCE_REQUEST_NOT_FOUND)
+        );
         ensurePending(entity);
         validateDates(entity.getAbsenceDate());
 
-        entity.setStatus(status);
+        entity.setStatus(request.getStatus());
         entity.setApprovedBy(user);
-        entity.setUpdatedAt(LocalDateTime.now());
+        entity.setApprovedAt(LocalDateTime.now());
+        absenceRequestRepository.save(entity);
 
-        return leaveRequestMapper.toResponse(absenceRequestRepository.save(entity));
+        return leaveRequestMapper.toResponse(entity);
     }
 
     @Transactional
@@ -105,9 +108,9 @@ public class LeaveRequestService {
 
     private AbsenceRequest findOwnedRequest(Long id) {
         AbsenceRequest request = absenceRequestRepository.findById(id)
-                .orElseThrow(() -> new ApplicationException(ErrorCode.LEAVE_REQUEST_NOT_FOUND));
+                .orElseThrow(() -> new ApplicationException(ErrorCode.ABSENCE_REQUEST_NOT_FOUND));
         if (!request.getUser().getId().equals(verifyUser().getId())) {
-            throw new ApplicationException(ErrorCode.LEAVE_REQUEST_NOT_FOUND);
+            throw new ApplicationException(ErrorCode.ABSENCE_REQUEST_NOT_FOUND);
         }
         return request;
     }
@@ -122,13 +125,13 @@ public class LeaveRequestService {
 
     private void ensurePending(AbsenceRequest request) {
         if (request.getStatus() != RequestStatus.PENDING) {
-            throw new ApplicationException(ErrorCode.LEAVE_REQUEST_NOT_EDITABLE);
+            throw new ApplicationException(ErrorCode.ABSENCE_REQUEST_NOT_EDITABLE);
         }
     }
 
     private void validateDates(LocalDate absenceDate) {
         if (LocalDate.now().isAfter(absenceDate)) {
-            throw new ApplicationException(ErrorCode.LEAVE_REQUEST_INVALID_DATES);
+            throw new ApplicationException(ErrorCode.ABSENCE_REQUEST_INVALID_DATES);
         }
     }
 
