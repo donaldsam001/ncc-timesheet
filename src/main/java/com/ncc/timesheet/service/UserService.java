@@ -1,0 +1,134 @@
+package com.ncc.timesheet.service;
+
+import com.ncc.timesheet.dto.request.UserCreationRequest;
+import com.ncc.timesheet.dto.request.UserUpdateRequest;
+import com.ncc.timesheet.dto.response.UserResponse;
+import com.ncc.timesheet.entity.Role;
+import com.ncc.timesheet.entity.User;
+import com.ncc.timesheet.entity.enums.CommonStatus;
+import com.ncc.timesheet.entity.enums.ErrorCode;
+import com.ncc.timesheet.exception.ApplicationException;
+import com.ncc.timesheet.mapper.UserMapper;
+import com.ncc.timesheet.repository.RoleRepository;
+import com.ncc.timesheet.repository.UserRepository;
+import jakarta.transaction.Transactional;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.repository.core.support.RepositoryMethodInvocationListener;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@RequiredArgsConstructor
+@Slf4j
+@Service
+public class UserService {
+    UserRepository userRepository;
+    UserMapper userMapper;
+    BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder(10);
+    RoleRepository roleRepository;
+
+    @Transactional
+    public UserResponse createUser(UserCreationRequest request){
+        if(userRepository.existsByEmail(request.getEmail())){
+            throw new ApplicationException(ErrorCode.USER_EXISTED);
+        }
+
+        User user = userMapper.toUser(request);
+        user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
+
+        user.setBranch(null);
+        user.setPosition(null);
+        user.setTrainer(null);
+        user.setUserType(null);
+        user.setLevel(null);
+        user.setStartDate(null);
+        user.setLeaveDays(null);
+        user.setSalary(null);
+        user.setSalaryAt(null);
+        user.setAvatarUrl(null);
+
+        // Keep default status ACTIVE
+        user.setStatus(CommonStatus.ACTIVE);
+
+        // Default role
+        Role employeeRole = roleRepository.findByName("EMPLOYEE").orElseThrow(
+                () -> new ApplicationException(ErrorCode.INVALID_ROLE));
+        user.setRoles(new HashSet<>(Set.of(employeeRole)));
+
+        return userMapper.toUserResponse(userRepository.save(user));
+    }
+
+    public UserResponse updateUser(Long id, UserUpdateRequest request){
+        User user = userRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (request.getEmail() != null ){
+            if ( !user.getEmail().equals(request.getEmail())
+                && userRepository.existsByEmail(request.getEmail())){
+                throw new RuntimeException("email existed");
+            }
+            user.setEmail(request.getEmail());
+        }
+
+        if (request.getFullName() != null) {
+            user.setFullName(request.getFullName());
+        }
+
+        if (request.getSalary() != null) {
+            user.setSalary(request.getSalary());
+        }
+
+        if (request.getStatus() != null) {
+            user.setStatus(request.getStatus());
+        }
+
+        if (request.getLevel() != null) {
+            user.setLevel(request.getLevel());
+        }
+
+        if (request.getStartDate() != null) {
+            user.setStartDate(request.getStartDate());
+        }
+
+        if (request.getAvatarUrl() != null) {
+            user.setAvatarUrl(request.getAvatarUrl());
+        }
+
+        return userMapper.toUserResponse(userRepository.save(user));
+    }
+
+    public List<UserResponse> getUsers(){
+        List<User> users = userRepository.findAll();
+        return users.stream()
+                .map(userMapper::toUserResponse) // = .map(user -> userMapper.toUserResponse(user))
+                .toList();
+    }
+
+    public void disableUser(Long id){
+        User user = userRepository.findById(id).orElseThrow(() -> new  ApplicationException(ErrorCode.USER_NOT_EXISTED));
+        if (user.getStatus() == CommonStatus.INACTIVE) {
+            throw new ApplicationException(ErrorCode.USER_IS_INACTIVE);
+        }
+
+        user.setStatus(CommonStatus.INACTIVE);
+        userRepository.save(user);
+        log.info("Disable user " + user.getId());
+    }
+
+    public void enableUser(Long id){
+        User user = userRepository.findById(id).orElseThrow(() -> new ApplicationException(ErrorCode.USER_NOT_EXISTED));
+        if (user.getStatus() == CommonStatus.ACTIVE) {
+            throw new RuntimeException("User is active");
+        }
+
+        user.setStatus(CommonStatus.ACTIVE);
+        userRepository.save(user);
+        log.info("Enable user " + user.getId());
+    }
+}
