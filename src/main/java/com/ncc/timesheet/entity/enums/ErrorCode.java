@@ -45,6 +45,9 @@ public enum ErrorCode {
     TIMESHEET_ENTRY_NOT_FOUND(4035, "Timesheet entry does not exist", HttpStatus.NOT_FOUND),
     TIMESHEET_ENTRY_NOT_EDITABLE(4036, "Only draft timesheet entries can be changed", HttpStatus.BAD_REQUEST),
     TIMESHEET_SUBMISSION_INVALID(4037, "Timesheets contain missing or invalid required fields", HttpStatus.BAD_REQUEST),
+    LEAVE_REQUEST_NOT_FOUND(4038, "Leave request does not exist", HttpStatus.NOT_FOUND),
+    LEAVE_REQUEST_NOT_EDITABLE(4039, "Only pending leave requests can be changed", HttpStatus.BAD_REQUEST),
+    LEAVE_REQUEST_INVALID_DATES(4040, "The leave request date is invalid", HttpStatus.BAD_REQUEST),
 
     ;
 

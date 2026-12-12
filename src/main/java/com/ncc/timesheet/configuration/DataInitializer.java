@@ -283,6 +283,12 @@ public class DataInitializer implements ApplicationRunner {
 
     private void initLeaveTypes() {
         initLeaveType(
+                "Normal Leave",
+                1,
+                "Normal leave."
+        );
+
+        initLeaveType(
                 "Marriage Leave",
                 3,
                 "Leave granted to an employee for their own marriage."

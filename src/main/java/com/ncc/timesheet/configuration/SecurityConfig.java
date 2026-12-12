@@ -34,6 +34,7 @@ public class SecurityConfig {
             "/auth/login", "/auth/token", "/auth/introspect",
             "/auth/logout", "/auth/refresh" ,"/users",
             "/positions", "/tasks", "/projects",
+            "/leave-types", "/absence-day",
     };
 
     private final String SIGNER_KEY = dotenv.get("SIGNER_KEY");
