@@ -35,6 +35,7 @@ public class LeaveRequestService {
     LeaveRequestMapper leaveRequestMapper;
     LeaveTypeRepository leaveTypeRepository;
     UserRepository userRepository;
+    CurrentUserService currentUserService;
 
     // For ADMIN role
     @Transactional(readOnly = true)
@@ -59,7 +60,7 @@ public class LeaveRequestService {
     // For myself
     @Transactional(readOnly = true)
     public List<LeaveRequestResponse> getAllMyLeaveRequests() {
-        User user = verifyUser();
+        User user = currentUserService.getCurrentuser();
         return absenceRequestRepository.findAllByUser_IdOrderByAbsenceDateDesc(user.getId()).stream()
                 .map(leaveRequestMapper::toResponse)
                 .toList();
@@ -72,7 +73,7 @@ public class LeaveRequestService {
 
     @Transactional
     public LeaveRequestResponse createLeaveRequest(LeaveRequestCreationRequest request) {
-        User user = verifyUser();
+        User user = currentUserService.getCurrentuser();
         validateDates(request.getAbsenceDate());
 
         AbsenceRequest entity = leaveRequestMapper.toEntity(request);
@@ -84,7 +85,7 @@ public class LeaveRequestService {
 
     @Transactional
     public LeaveRequestResponse updateLeaveRequest(Long id, LeaveRequestUpdateRequest request) {
-        User user = verifyUser();
+        User user = currentUserService.getCurrentuser();
         AbsenceRequest entity = absenceRequestRepository.findById(id).orElseThrow(
                 ()-> new ApplicationException(ErrorCode.ABSENCE_REQUEST_NOT_FOUND)
         );
@@ -109,7 +110,9 @@ public class LeaveRequestService {
     private AbsenceRequest findOwnedRequest(Long id) {
         AbsenceRequest request = absenceRequestRepository.findById(id)
                 .orElseThrow(() -> new ApplicationException(ErrorCode.ABSENCE_REQUEST_NOT_FOUND));
-        if (!request.getUser().getId().equals(verifyUser().getId())) {
+        User user = currentUserService.getCurrentuser();
+
+        if (!request.getUser().getId().equals(user.getId())) {
             throw new ApplicationException(ErrorCode.ABSENCE_REQUEST_NOT_FOUND);
         }
         return request;
@@ -133,11 +136,5 @@ public class LeaveRequestService {
         if (LocalDate.now().isAfter(absenceDate)) {
             throw new ApplicationException(ErrorCode.ABSENCE_REQUEST_INVALID_DATES);
         }
-    }
-
-    private User verifyUser() {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        return userRepository.findByEmail(email)
-                .orElseThrow(() -> new ApplicationException(ErrorCode.USER_NOT_EXISTED));
     }
 }

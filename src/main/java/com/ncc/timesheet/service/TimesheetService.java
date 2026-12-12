@@ -35,10 +35,11 @@ public class TimesheetService {
     UserRepository userRepository;
     ProjectRepository projectRepository;
     TaskRepository taskRepository;
+    CurrentUserService currentUserService;
 
     @Transactional(readOnly = true)
     public List<TimesheetEntryResponse> getTimesheets(){
-        User user = verifyUser();
+        User user = currentUserService.getCurrentuser();
         return timesheetEntryRepository.findAllByUser_Id(user.getId()).stream()
                 .map(timesheetEntry -> timesheetEntryMapper.toResponse(timesheetEntry))
                 .toList();
@@ -52,7 +53,7 @@ public class TimesheetService {
 
     @Transactional
     public TimesheetEntryResponse createTimesheetEntry(TimesheetEntryCreationRequest request){
-        User user = verifyUser();
+        User user = currentUserService.getCurrentuser();
         TimesheetEntry timesheetEntry = timesheetEntryMapper.toEntity(request);
         timesheetEntry.setStatus(TimesheetStatus.DRAFT);
         timesheetEntry.setUser(user);
@@ -89,7 +90,7 @@ public class TimesheetService {
 
     @Transactional
     public List<TimesheetEntryResponse> submitTimesheets() {
-        User user = verifyUser();
+        User user = currentUserService.getCurrentuser();
         List<TimesheetEntry> drafts = timesheetEntryRepository
                 .findAllByUser_IdAndStatus(user.getId(), TimesheetStatus.DRAFT);
 
@@ -121,7 +122,9 @@ public class TimesheetService {
 
     private TimesheetEntry findOwnedTimesheet(Long id) {
         TimesheetEntry timesheetEntry = findTimesheet(id);
-        if (!timesheetEntry.getUser().getId().equals(verifyUser().getId())) {
+        User user = currentUserService.getCurrentuser();
+
+        if (!timesheetEntry.getUser().getId().equals(user.getId())) {
             throw new ApplicationException(ErrorCode.TIMESHEET_ENTRY_NOT_FOUND);
         }
         return timesheetEntry;
@@ -130,14 +133,6 @@ public class TimesheetService {
     private TimesheetEntry findTimesheet(Long id){
         return timesheetEntryRepository.findById(id)
                 .orElseThrow(()-> new ApplicationException(ErrorCode.TIMESHEET_ENTRY_NOT_FOUND));
-    }
-
-    private User verifyUser(){
-        var authentication = SecurityContextHolder.getContext();
-        String email = authentication.getAuthentication().getName();
-
-        return userRepository.findByEmail(email).orElseThrow(
-                ()-> new ApplicationException(ErrorCode.USER_NOT_EXISTED));
     }
 
     private Project findProject(Long id){
