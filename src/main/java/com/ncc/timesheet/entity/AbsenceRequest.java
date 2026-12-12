@@ -1,5 +1,6 @@
 package com.ncc.timesheet.entity;
 
+import com.ncc.timesheet.entity.enums.AbsenceType;
 import com.ncc.timesheet.entity.enums.RequestStatus;
 import com.ncc.timesheet.entity.enums.RequestType;
 import jakarta.persistence.*;
@@ -25,14 +26,12 @@ public class AbsenceRequest extends BaseEntity {
     @Column(name = "request_type", nullable = false, length = 20)
     private RequestType requestType;
 
-    @Column(name = "from_date", nullable = false)
-    private LocalDate fromDate;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "absence_type", nullable = false, length = 20)
+    private AbsenceType absenceType;
 
-    @Column(name = "to_date", nullable = false)
-    private LocalDate toDate;
-
-    @Column(name = "total_days", nullable = false, precision = 5, scale = 2)
-    private BigDecimal totalDays;
+    @Column(name = "absence_date", nullable = false)
+    private LocalDate absenceDate;
 
     @Column(columnDefinition = "TEXT")
     private String reason;
