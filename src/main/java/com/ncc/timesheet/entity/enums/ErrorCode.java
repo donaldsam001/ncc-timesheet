@@ -48,7 +48,9 @@ public enum ErrorCode {
     ABSENCE_REQUEST_NOT_FOUND(4038, "Absence request does not exist", HttpStatus.NOT_FOUND),
     ABSENCE_REQUEST_NOT_EDITABLE(4039, "Only pending absence requests can be changed", HttpStatus.BAD_REQUEST),
     ABSENCE_REQUEST_INVALID_DATES(4040, "The absence request date is invalid", HttpStatus.BAD_REQUEST),
-
+    WORKING_TIME_REGISTRATION_EXISTED(4040, "The working time is existed", HttpStatus.BAD_REQUEST),
+    WORKING_TIME_REGISTRATION_NOT_FOUND(4040, "The working time is not found", HttpStatus.NOT_FOUND),
+    WORKING_TIME_REGISTRATION_INVALID(4040, "The working time is invalid", HttpStatus.BAD_REQUEST),
     ;
 
     private final int code;
