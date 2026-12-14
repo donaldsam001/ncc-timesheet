@@ -14,7 +14,7 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class LeaveRequestCreationRequest {
+public class AbsenceRequestCreationRequest {
     Long leaveTypeId;
 
     @NotNull

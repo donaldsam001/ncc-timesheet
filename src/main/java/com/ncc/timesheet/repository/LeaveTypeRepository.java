@@ -2,10 +2,11 @@ package com.ncc.timesheet.repository;
 
 import com.ncc.timesheet.entity.LeaveType;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
+@Repository
 public interface LeaveTypeRepository extends JpaRepository<LeaveType, Long> {
     boolean existsByNameIgnoreCase(String name);
 
