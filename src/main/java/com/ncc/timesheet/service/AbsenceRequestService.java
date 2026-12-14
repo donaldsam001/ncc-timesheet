@@ -1,7 +1,7 @@
 package com.ncc.timesheet.service;
 
-import com.ncc.timesheet.dto.request.LeaveRequestCreationRequest;
-import com.ncc.timesheet.dto.request.LeaveRequestUpdateRequest;
+import com.ncc.timesheet.dto.request.AbsenceRequestCreationRequest;
+import com.ncc.timesheet.dto.request.AbsenceRequestUpdateRequest;
 import com.ncc.timesheet.dto.response.LeaveRequestResponse;
 import com.ncc.timesheet.entity.AbsenceRequest;
 import com.ncc.timesheet.entity.LeaveType;
@@ -10,29 +10,28 @@ import com.ncc.timesheet.entity.enums.CommonStatus;
 import com.ncc.timesheet.entity.enums.ErrorCode;
 import com.ncc.timesheet.entity.enums.RequestStatus;
 import com.ncc.timesheet.exception.ApplicationException;
-import com.ncc.timesheet.mapper.LeaveRequestMapper;
+import com.ncc.timesheet.mapper.AbsenceRequestMapper;
+
 import com.ncc.timesheet.repository.AbsenceRequestRepository;
 import com.ncc.timesheet.repository.LeaveTypeRepository;
 import com.ncc.timesheet.repository.UserRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
+import java.time.YearMonth;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class LeaveRequestService {
+public class AbsenceRequestService {
     AbsenceRequestRepository absenceRequestRepository;
-    LeaveRequestMapper leaveRequestMapper;
+    AbsenceRequestMapper absenceRequestMapper;
     LeaveTypeRepository leaveTypeRepository;
     UserRepository userRepository;
     CurrentUserService currentUserService;
@@ -41,7 +40,37 @@ public class LeaveRequestService {
     @Transactional(readOnly = true)
     public List<LeaveRequestResponse> getAllLeaveRequests() {
         return absenceRequestRepository.findAll().stream()
-                .map(leaveRequestMapper::toResponse)
+                .map(absenceRequestMapper::toResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<LeaveRequestResponse> viewByMonth(Integer year, Integer month) {
+        List<AbsenceRequest> absenceRequests;
+
+        if(year == null){
+            throw new IllegalArgumentException("Year is required when filtering by month");
+        }
+
+        if(month != null && (month < 1 || month > 12)){
+            throw new IllegalArgumentException("Invalid month");
+        }
+
+        LocalDate periodStart;
+        LocalDate periodEnd;
+
+        if(month != null){
+            YearMonth yearMonth = YearMonth.of(year, month);
+            periodStart = yearMonth.atDay(1);
+            periodEnd = yearMonth.atEndOfMonth();
+        } else {
+            periodStart = LocalDate.of(year, LocalDate.now().getMonth(), 1);
+            periodEnd = LocalDate.of(year, LocalDate.now().getMonth(), 31);
+        }
+
+        absenceRequests = absenceRequestRepository.findByPeriod(periodStart, periodEnd);
+        return absenceRequests.stream()
+                .map(absenceRequest -> absenceRequestMapper.toResponse(absenceRequest))
                 .toList();
     }
 
@@ -53,7 +82,7 @@ public class LeaveRequestService {
         );
 
         return absenceRequestRepository.findAllByUser_IdOrderByAbsenceDateDesc(user.getId()).stream()
-                .map(leaveRequestMapper::toResponse)
+                .map(absenceRequestMapper::toResponse)
                 .toList();
     }
 
@@ -62,29 +91,33 @@ public class LeaveRequestService {
     public List<LeaveRequestResponse> getAllMyLeaveRequests() {
         User user = currentUserService.getCurrentuser();
         return absenceRequestRepository.findAllByUser_IdOrderByAbsenceDateDesc(user.getId()).stream()
-                .map(leaveRequestMapper::toResponse)
+                .map(absenceRequestMapper::toResponse)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public LeaveRequestResponse getMyLeaveRequest(Long id) {
-        return leaveRequestMapper.toResponse(findOwnedRequest(id));
+        return absenceRequestMapper.toResponse(findOwnedRequest(id));
     }
 
     @Transactional
-    public LeaveRequestResponse createLeaveRequest(LeaveRequestCreationRequest request) {
+    public LeaveRequestResponse createLeaveRequest(AbsenceRequestCreationRequest request) {
         User user = currentUserService.getCurrentuser();
         validateDates(request.getAbsenceDate());
 
-        AbsenceRequest entity = leaveRequestMapper.toEntity(request);
+        if(absenceRequestRepository.existsByAbsenceDateAndAbsenceType(request.getAbsenceDate(), request.getAbsenceType())){
+            throw new IllegalArgumentException("Invalid absence date");
+        }
+
+        AbsenceRequest entity = absenceRequestMapper.toEntity(request);
         entity.setUser(user);
         entity.setLeaveType(findActiveLeaveType(request.getLeaveTypeId()));
         entity.setStatus(RequestStatus.PENDING);
-        return leaveRequestMapper.toResponse(absenceRequestRepository.save(entity));
+        return absenceRequestMapper.toResponse(absenceRequestRepository.save(entity));
     }
 
     @Transactional
-    public LeaveRequestResponse updateLeaveRequest(Long id, LeaveRequestUpdateRequest request) {
+    public LeaveRequestResponse updateLeaveRequest(Long id, AbsenceRequestUpdateRequest request) {
         User user = currentUserService.getCurrentuser();
         AbsenceRequest entity = absenceRequestRepository.findById(id).orElseThrow(
                 ()-> new ApplicationException(ErrorCode.ABSENCE_REQUEST_NOT_FOUND)
@@ -97,7 +130,7 @@ public class LeaveRequestService {
         entity.setApprovedAt(LocalDateTime.now());
         absenceRequestRepository.save(entity);
 
-        return leaveRequestMapper.toResponse(entity);
+        return absenceRequestMapper.toResponse(entity);
     }
 
     @Transactional
