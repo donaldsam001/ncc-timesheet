@@ -49,6 +49,18 @@ public class ProjectService {
     ProjectTaskMapper projectTaskMapper;
 
     @Transactional(readOnly = true)
+    public List<ProjectResponse> listProjects(String customerName, String projectName){
+         String customerFilter = validateInput(customerName);
+         String projectFilter = validateInput(projectName);
+
+         List<Project> projects = projectRepository.findAllProject(customerFilter, projectFilter);
+
+         return projects.stream()
+                 .map(project-> projectMapper.toProjectResponse(project))
+                 .toList();
+    }
+
+    @Transactional(readOnly = true)
     public List<ProjectResponse> getProjects() {
         return projectRepository.findAll().stream().map(projectMapper::toProjectResponse).toList();
     }
@@ -186,6 +198,14 @@ public class ProjectService {
         return projectMemberRepository.saveAll(members).stream()
                 .map(projectMemberMapper::toProjectMemberResponse)
                 .toList();
+    }
+
+    private String validateInput(String input){
+        if (input == null || input.isBlank()){
+            return null;
+        } else {
+            return input.trim();
+        }
     }
 
     private Project findProject(Long id) {
