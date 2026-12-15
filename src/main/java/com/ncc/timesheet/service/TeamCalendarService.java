@@ -50,12 +50,19 @@ public class TeamCalendarService {
         LocalDate endDateExclusive =
                 yearMonth.plusMonths(1).atDay(1);
 
+        String emailFilter;
+        if (email == null || email.isBlank()) {
+            emailFilter = null;
+        } else {
+            emailFilter = email.trim();
+        }
+
         // 2. Get all requests in this month
         List<AbsenceRequest> requests =
                 absenceRequestRepository.findAllForTeamCalendar(
                         startDate,
                         endDateExclusive,
-                        email,
+                        emailFilter,
                         status,
                         projectId,
                         type
