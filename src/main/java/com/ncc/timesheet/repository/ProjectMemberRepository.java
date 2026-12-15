@@ -14,7 +14,11 @@ public interface ProjectMemberRepository extends JpaRepository<ProjectMember, Lo
     List<ProjectMember> findAllByProjectId(Long projectId);
 
     @EntityGraph(attributePaths = {"project"})
-    List<ProjectMember> findAllByUser_IdInAndIsActiveTrue(
-            Collection<Long> userIds
+    List<ProjectMember> findAllByUser_IdInAndIsActiveTrue(Collection<Long> userIds);
+
+    @EntityGraph(attributePaths = {"project"})
+    List<ProjectMember> findAllByUser_IdInAndProject_IdAndIsActiveTrue(
+            Collection<Long> userIds,
+            Long projectId
     );
 }

@@ -5,6 +5,8 @@ import com.ncc.timesheet.dto.response.TeamCalendarMonthResponse;
 import com.ncc.timesheet.dto.response.AbsenceRequestResponse;
 import com.ncc.timesheet.entity.AbsenceRequest;
 import com.ncc.timesheet.entity.ProjectMember;
+import com.ncc.timesheet.entity.enums.RequestStatus;
+import com.ncc.timesheet.entity.enums.RequestType;
 import com.ncc.timesheet.repository.AbsenceRequestRepository;
 import com.ncc.timesheet.repository.ProjectMemberRepository;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,13 +28,12 @@ import java.util.stream.IntStream;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TeamCalendarService {
-
     AbsenceRequestRepository absenceRequestRepository;
-
     ProjectMemberRepository projectMemberRepository;
 
     @Transactional(readOnly = true)
-    public TeamCalendarMonthResponse getTeamCalendar(Integer year, Integer month) {
+    public TeamCalendarMonthResponse getTeamCalendar(
+            Integer year, Integer month, String email, RequestStatus status, Long projectId, RequestType type) {
 
         if (year == null || month == null) {
             throw new IllegalArgumentException("Year and month are required");
@@ -53,7 +54,11 @@ public class TeamCalendarService {
         List<AbsenceRequest> requests =
                 absenceRequestRepository.findAllForTeamCalendar(
                         startDate,
-                        endDateExclusive
+                        endDateExclusive,
+                        email,
+                        status,
+                        projectId,
+                        type
                 );
 
         // 3. Get unique employee IDs
@@ -66,10 +71,14 @@ public class TeamCalendarService {
         Map<Long, List<String>> projectsByUser = new HashMap<>();
 
         if (!userIds.isEmpty()) {
+            List<ProjectMember> members;
 
-            List<ProjectMember> members =
-                    projectMemberRepository
-                            .findAllByUser_IdInAndIsActiveTrue(userIds);
+            if(projectId != null){
+                members = projectMemberRepository
+                        .findAllByUser_IdInAndProject_IdAndIsActiveTrue(userIds, projectId);
+            } else {
+                members = projectMemberRepository.findAllByUser_IdInAndIsActiveTrue(userIds);
+            }
 
             projectsByUser = members.stream()
                     .collect(Collectors.groupingBy(

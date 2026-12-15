@@ -2,6 +2,8 @@ package com.ncc.timesheet.repository;
 
 import com.ncc.timesheet.entity.AbsenceRequest;
 import com.ncc.timesheet.entity.enums.AbsenceType;
+import com.ncc.timesheet.entity.enums.RequestStatus;
+import com.ncc.timesheet.entity.enums.RequestType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -40,10 +42,25 @@ public interface AbsenceRequestRepository extends JpaRepository<AbsenceRequest, 
     LEFT JOIN FETCH a.leaveType
     WHERE a.absenceDate >= :startDate
       AND a.absenceDate < :endDateExclusive
+      AND (:email IS NULL OR LOWER(u.email) LIKE LOWER(CONCAT('%', :email, '%')))
+      AND (:status IS NULL OR a.status = :status)
+      AND (:requestType IS NULL OR a.requestType = :requestType)
+      AND (:projectId IS NULL OR EXISTS (
+              SELECT pm.id
+              FROM ProjectMember pm
+              WHERE pm.user = u
+                AND pm.project.id = :projectId
+                AND pm.isActive = true
+          )
+      )
     ORDER BY a.absenceDate ASC, u.fullName ASC, a.createdAt ASC
 """)
     List<AbsenceRequest> findAllForTeamCalendar(
             @Param("startDate") LocalDate startDate,
-            @Param("endDateExclusive") LocalDate endDateExclusive
+            @Param("endDateExclusive") LocalDate endDateExclusive,
+            @Param("email") String email,
+            @Param("status") RequestStatus status,
+            @Param("projectId") Long projectId,
+            @Param("requestType") RequestType requestType
     );
 }

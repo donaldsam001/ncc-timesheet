@@ -2,6 +2,8 @@ package com.ncc.timesheet.controller;
 
 import com.ncc.timesheet.dto.response.ApiResponse;
 import com.ncc.timesheet.dto.response.TeamCalendarMonthResponse;
+import com.ncc.timesheet.entity.enums.RequestStatus;
+import com.ncc.timesheet.entity.enums.RequestType;
 import com.ncc.timesheet.service.TeamCalendarService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -21,10 +23,11 @@ public class TeamCalendarController {
 
     @GetMapping
     public ApiResponse<TeamCalendarMonthResponse> getTeamCalendar(
-            @RequestParam Integer year,
-            @RequestParam Integer month) {
+            @RequestParam Integer year, @RequestParam Integer month,
+            @RequestParam(required = false) String email, @RequestParam(required = false) RequestStatus status,
+            @RequestParam(required = false) Long projectId, @RequestParam(required = false) RequestType type) {
         return ApiResponse.<TeamCalendarMonthResponse>builder()
-                .result(teamCalendarService.getTeamCalendar(year, month))
+                .result(teamCalendarService.getTeamCalendar(year, month, email, status, projectId, type))
                 .build();
     }
 }
