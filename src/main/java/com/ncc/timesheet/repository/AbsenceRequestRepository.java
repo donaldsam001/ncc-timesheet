@@ -16,6 +16,12 @@ public interface AbsenceRequestRepository extends JpaRepository<AbsenceRequest, 
 
     boolean existsByAbsenceDateAndAbsenceType(LocalDate absenceDate, AbsenceType absenceType);
 
+    boolean existsByUser_IdAndAbsenceDateAndRequestType(
+            Long userId,
+            LocalDate absenceDate,
+            com.ncc.timesheet.entity.enums.RequestType requestType
+    );
+
     @Query("""
         SELECT a FROM AbsenceRequest a
             WHERE a.absenceDate <= :periodEnd
@@ -25,5 +31,19 @@ public interface AbsenceRequestRepository extends JpaRepository<AbsenceRequest, 
     List<AbsenceRequest> findByPeriod(
             @Param("periodStart") LocalDate periodStart,
             @Param("periodEnd") LocalDate periodEnd
+    );
+
+    @Query("""
+    SELECT a
+    FROM AbsenceRequest a
+    JOIN FETCH a.user u
+    LEFT JOIN FETCH a.leaveType
+    WHERE a.absenceDate >= :startDate
+      AND a.absenceDate < :endDateExclusive
+    ORDER BY a.absenceDate ASC, u.fullName ASC, a.createdAt ASC
+""")
+    List<AbsenceRequest> findAllForTeamCalendar(
+            @Param("startDate") LocalDate startDate,
+            @Param("endDateExclusive") LocalDate endDateExclusive
     );
 }
