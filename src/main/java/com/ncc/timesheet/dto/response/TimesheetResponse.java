@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Builder
@@ -17,9 +18,11 @@ public class TimesheetResponse {
     String projectName;
     String taskName;
     String userName;
+    LocalDate workDate;
     BigDecimal hours;
     TimesheetStatus status;
     String description;
     LocalDateTime submittedAt;
     LocalDateTime createdAt;
+
 }

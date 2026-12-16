@@ -38,5 +38,6 @@ public interface TimesheetEntryMapper {
     @Mapping(source = "project.name", target = "projectName")
     @Mapping(source = "task.name", target = "taskName")
     @Mapping(source = "createdAt", target = "createdAt")
+    @Mapping(source = "workDate", target = "workDate")
     TimesheetResponse toTimesheetResponse(TimesheetEntry timesheetEntry);
 }

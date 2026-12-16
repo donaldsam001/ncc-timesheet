@@ -84,6 +84,7 @@ public class TimesheetTestDataInitializer implements ApplicationRunner {
                 .workDate(workDate)
                 .hours(hours)
                 .note(note)
+                .workDate(LocalDate.now())
                 .workingType(WorkingType.NORMAL_TIME)
                 .status(TimesheetStatus.SUBMITTED)
                 .submittedAt(LocalDateTime.now().plusMinutes(30))
