@@ -1,4 +1,4 @@
-package com.ncc.timesheet.service;
+package com.ncc.timesheet.service.util;
 
 import com.ncc.timesheet.entity.User;
 import com.ncc.timesheet.entity.enums.ErrorCode;

@@ -22,6 +22,7 @@ import com.ncc.timesheet.repository.ProjectTaskRepository;
 import com.ncc.timesheet.repository.ProjectMemberRepository;
 import com.ncc.timesheet.repository.TaskRepository;
 import com.ncc.timesheet.repository.UserRepository;
+import com.ncc.timesheet.service.util.ValidateInputService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -47,11 +48,12 @@ public class ProjectService {
     ProjectMapper projectMapper;
     ProjectMemberMapper projectMemberMapper;
     ProjectTaskMapper projectTaskMapper;
+    ValidateInputService validateInputService;
 
     @Transactional(readOnly = true)
     public List<ProjectResponse> listProjects(String customerName, String projectName){
-         String customerFilter = validateInput(customerName);
-         String projectFilter = validateInput(projectName);
+         String customerFilter = validateInputService.validateStringInput(customerName);
+         String projectFilter = validateInputService.validateStringInput(projectName);
 
          List<Project> projects = projectRepository.findAllProject(customerFilter, projectFilter);
 
@@ -198,14 +200,6 @@ public class ProjectService {
         return projectMemberRepository.saveAll(members).stream()
                 .map(projectMemberMapper::toProjectMemberResponse)
                 .toList();
-    }
-
-    private String validateInput(String input){
-        if (input == null || input.isBlank()){
-            return null;
-        } else {
-            return input.trim();
-        }
     }
 
     private Project findProject(Long id) {

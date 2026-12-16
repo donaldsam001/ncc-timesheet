@@ -4,6 +4,7 @@ package com.ncc.timesheet.service;
 import com.ncc.timesheet.dto.request.TimesheetEntryCreationRequest;
 import com.ncc.timesheet.dto.request.TimesheetEntryUpdateRequest;
 import com.ncc.timesheet.dto.response.TimesheetEntryResponse;
+import com.ncc.timesheet.dto.response.TimesheetResponse;
 import com.ncc.timesheet.entity.Project;
 import com.ncc.timesheet.entity.Task;
 import com.ncc.timesheet.entity.TimesheetEntry;
@@ -16,13 +17,15 @@ import com.ncc.timesheet.repository.ProjectRepository;
 import com.ncc.timesheet.repository.TaskRepository;
 import com.ncc.timesheet.repository.TimesheetEntryRepository;
 import com.ncc.timesheet.repository.UserRepository;
+import com.ncc.timesheet.service.util.CurrentUserService;
+import com.ncc.timesheet.service.util.ValidateInputService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.time.LocalDateTime;
 
@@ -36,6 +39,25 @@ public class TimesheetService {
     ProjectRepository projectRepository;
     TaskRepository taskRepository;
     CurrentUserService currentUserService;
+    ValidateInputService validateInputService;
+
+    @Transactional(readOnly = true)
+    public List<TimesheetResponse> listTimesheetEntry(
+            String projectName, String userName, LocalDate date, String taskName){
+        String projectNameFilter = validateInputService.validateStringInput(projectName);
+        String userNameFilter = validateInputService.validateStringInput(userName);
+        String taskNameFilter = validateInputService.validateStringInput(taskName);
+        List<TimesheetEntry> timesheetEntries = timesheetEntryRepository.findAllTimesheet(
+                projectNameFilter,
+                userNameFilter,
+                date,
+                taskNameFilter
+        );
+
+        return timesheetEntries.stream()
+                .map(entry-> timesheetEntryMapper.toTimesheetResponse(entry))
+                .toList();
+    }
 
     @Transactional(readOnly = true)
     public List<TimesheetEntryResponse> getTimesheets(){
