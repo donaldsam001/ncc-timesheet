@@ -2,6 +2,8 @@ package com.ncc.timesheet.controller;
 
 import com.ncc.timesheet.dto.response.ApiResponse;
 import com.ncc.timesheet.dto.response.TimesheetResponse;
+import com.ncc.timesheet.entity.enums.TimesheetPeriod;
+import com.ncc.timesheet.entity.enums.TimesheetStatus;
 import com.ncc.timesheet.service.TimesheetService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -21,12 +23,24 @@ public class TimesheetController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
-    public ApiResponse<List<TimesheetResponse>> listTimesheets(
+    public ApiResponse<List<TimesheetResponse>> listTimesheets( @RequestParam(required = false) Long branchId,
             @RequestParam(required = false) String projectName, @RequestParam(required = false) String userName,
-            @RequestParam(required = false) LocalDate date, @RequestParam(required = false) String taskName
-    ){
+            @RequestParam(required = false) LocalDate date, @RequestParam(required = false) String taskName,
+            @RequestParam TimesheetPeriod period, @RequestParam(required = false) TimesheetStatus status
+            ){
         return ApiResponse.<List<TimesheetResponse>>builder()
-                .result(timesheetService.listTimesheetEntry(projectName, userName, date, taskName))
+                .result(timesheetService.listTimesheetEntry(branchId, projectName, userName, date, status, taskName, period))
                 .build();
     }
+
+//    @GetMapping
+//    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+//    public ApiResponse<List<TimesheetResponse>> listTimesheets(
+//            @RequestParam(required = false) String projectName, @RequestParam(required = false) String userName,
+//            @RequestParam(required = false) LocalDate date, @RequestParam(required = false) String taskName
+//    ){
+//        return ApiResponse.<List<TimesheetResponse>>builder()
+//                .result(timesheetService.listTimesheetEntry(projectName, userName, date, taskName))
+//                .build();
+//    }
 }

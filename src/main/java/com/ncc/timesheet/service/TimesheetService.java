@@ -10,6 +10,7 @@ import com.ncc.timesheet.entity.Task;
 import com.ncc.timesheet.entity.TimesheetEntry;
 import com.ncc.timesheet.entity.User;
 import com.ncc.timesheet.entity.enums.ErrorCode;
+import com.ncc.timesheet.entity.enums.TimesheetPeriod;
 import com.ncc.timesheet.entity.enums.TimesheetStatus;
 import com.ncc.timesheet.exception.ApplicationException;
 import com.ncc.timesheet.mapper.TimesheetEntryMapper;
@@ -25,7 +26,10 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.TemporalAdjuster;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.time.LocalDateTime;
 
@@ -43,21 +47,47 @@ public class TimesheetService {
 
     @Transactional(readOnly = true)
     public List<TimesheetResponse> listTimesheetEntry(
-            String projectName, String userName, LocalDate date, String taskName){
+            Long branchId, String projectName, String userName, LocalDate date, TimesheetStatus status,
+            String taskName, TimesheetPeriod period){
         String projectNameFilter = validateInputService.validateStringInput(projectName);
         String userNameFilter = validateInputService.validateStringInput(userName);
         String taskNameFilter = validateInputService.validateStringInput(taskName);
-        List<TimesheetEntry> timesheetEntries = timesheetEntryRepository.findAllTimesheet(
+        LocalDate referenceDate = LocalDate.now();
+        LocalDate[] dates = calculateDateRange(period, referenceDate);
+
+        List<TimesheetEntry> timesheetEntries = timesheetEntryRepository.findForReview(
+                branchId,
                 projectNameFilter,
                 userNameFilter,
                 date,
-                taskNameFilter
+                taskNameFilter,
+                dates[0],
+                dates[1],
+                status
         );
 
         return timesheetEntries.stream()
                 .map(entry-> timesheetEntryMapper.toTimesheetResponse(entry))
                 .toList();
     }
+
+//    @Transactional(readOnly = true)
+//    public List<TimesheetResponse> listTimesheetEntry(
+//            String projectName, String userName, LocalDate date, String taskName){
+//        String projectNameFilter = validateInputService.validateStringInput(projectName);
+//        String userNameFilter = validateInputService.validateStringInput(userName);
+//        String taskNameFilter = validateInputService.validateStringInput(taskName);
+//        List<TimesheetEntry> timesheetEntries = timesheetEntryRepository.findAllTimesheet(
+//                projectNameFilter,
+//                userNameFilter,
+//                date,
+//                taskNameFilter
+//        );
+//
+//        return timesheetEntries.stream()
+//                .map(entry-> timesheetEntryMapper.toTimesheetResponse(entry))
+//                .toList();
+//    }
 
     @Transactional(readOnly = true)
     public List<TimesheetEntryResponse> getTimesheets(){
@@ -169,6 +199,24 @@ public class TimesheetService {
         );
     }
 
+    private LocalDate[] calculateDateRange(TimesheetPeriod period, LocalDate referenceDate){
+        LocalDate startDate;
+        LocalDate endDate;
 
+        switch (period) {
+            case WEEK -> {
+                startDate = referenceDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+                endDate = startDate.plusDays(6);
+            }
 
+            case MONTH -> {
+                startDate = referenceDate.withDayOfMonth(1);
+                endDate = referenceDate.withDayOfMonth(referenceDate.lengthOfMonth());
+            }
+
+            default -> throw new IllegalArgumentException( "Invalid timesheet period");
+        }
+
+        return new LocalDate[]{startDate, endDate};
+    }
 }
