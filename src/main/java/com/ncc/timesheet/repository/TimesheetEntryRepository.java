@@ -3,8 +3,11 @@ package com.ncc.timesheet.repository;
 import com.ncc.timesheet.entity.TimesheetEntry;
 import com.ncc.timesheet.entity.enums.TimesheetStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Repository
@@ -12,4 +15,22 @@ public interface TimesheetEntryRepository extends JpaRepository<TimesheetEntry, 
     List<TimesheetEntry> findAllByUser_Id(Long userId);
 
     List<TimesheetEntry> findAllByUser_IdAndStatus(Long userId, TimesheetStatus status);
+
+    boolean existsByUser_IdAndProject_IdAndTask_IdAndWorkDate(
+            Long userId, Long projectId, Long taskId, LocalDate workDate);
+
+    @Query("""
+    SELECT te
+    FROM TimesheetEntry te
+    LEFT JOIN FETCH te.user u
+    LEFT JOIN FETCH te.project p
+    LEFT JOIN FETCH te.task t
+    WHERE (:projectName IS NULL OR LOWER(p.name) = :projectName)
+      AND (:userName IS NULL OR LOWER(u.fullName) = :userName)
+      AND (:taskName IS NULL OR LOWER(t.name) LIKE LOWER(CONCAT('%', :taskName, '%')))
+      AND (:date IS NULL OR te.workDate = :date)
+    """)
+    List<TimesheetEntry> findAllTimesheet(
+            @Param("projectName") String projectName, @Param("userName") String userName,
+            @Param("date") LocalDate date, @Param("taskName") String taskName);
 }
