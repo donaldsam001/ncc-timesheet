@@ -3,6 +3,7 @@ package com.ncc.timesheet.mapper;
 import com.ncc.timesheet.dto.request.TimesheetEntryCreationRequest;
 import com.ncc.timesheet.dto.request.TimesheetEntryUpdateRequest;
 import com.ncc.timesheet.dto.response.TimesheetEntryResponse;
+import com.ncc.timesheet.dto.response.TimesheetResponse;
 import com.ncc.timesheet.entity.TimesheetEntry;
 import org.mapstruct.*;
 
@@ -31,4 +32,12 @@ public interface TimesheetEntryMapper {
     @Mapping(source = "task.id", target = "taskId")
     @Mapping(source = "task.name", target = "taskName")
     TimesheetEntryResponse toResponse(TimesheetEntry timesheetEntry);
+
+    @Mapping(source = "note", target = "description")
+    @Mapping(source = "user.fullName", target = "userName")
+    @Mapping(source = "project.name", target = "projectName")
+    @Mapping(source = "task.name", target = "taskName")
+    @Mapping(source = "createdAt", target = "createdAt")
+    @Mapping(source = "workDate", target = "workDate")
+    TimesheetResponse toTimesheetResponse(TimesheetEntry timesheetEntry);
 }

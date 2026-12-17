@@ -8,6 +8,10 @@ public enum ErrorCode {
     UNCATEGORIZED_EXCEPTION(4000, "Uncategorized error", HttpStatus.BAD_REQUEST),
     UNAUTHENTICATED(4001, "Unauthenticated", HttpStatus.UNAUTHORIZED),
 
+    INVALID_PROJECT(4447, "Invalid project.", HttpStatus.BAD_REQUEST),
+    INVALID_WORKING_HOURS(4446, "Invalid working hours.", HttpStatus.BAD_REQUEST),
+    INVALID_DATE(4445, "Invalid date.", HttpStatus.BAD_REQUEST),
+    INVALID_STATUS(4444, "Invalid status.", HttpStatus.BAD_REQUEST),
     INVALID_TOKEN(4002, "Invalid token.", HttpStatus.FORBIDDEN),
     INVALID_KEY(4003, "Invalid massage key.", HttpStatus.BAD_REQUEST),
     USERNAME_INVALID(4004, "Username must have {min} -> 20 characters.", HttpStatus.BAD_REQUEST),
@@ -45,10 +49,13 @@ public enum ErrorCode {
     TIMESHEET_ENTRY_NOT_FOUND(4035, "Timesheet entry does not exist", HttpStatus.NOT_FOUND),
     TIMESHEET_ENTRY_NOT_EDITABLE(4036, "Only draft timesheet entries can be changed", HttpStatus.BAD_REQUEST),
     TIMESHEET_SUBMISSION_INVALID(4037, "Timesheets contain missing or invalid required fields", HttpStatus.BAD_REQUEST),
+
     ABSENCE_REQUEST_NOT_FOUND(4038, "Absence request does not exist", HttpStatus.NOT_FOUND),
     ABSENCE_REQUEST_NOT_EDITABLE(4039, "Only pending absence requests can be changed", HttpStatus.BAD_REQUEST),
     ABSENCE_REQUEST_INVALID_DATES(4040, "The absence request date is invalid", HttpStatus.BAD_REQUEST),
-
+    WORKING_TIME_REGISTRATION_EXISTED(4040, "The working time is existed", HttpStatus.BAD_REQUEST),
+    WORKING_TIME_REGISTRATION_NOT_FOUND(4040, "The working time is not found", HttpStatus.NOT_FOUND),
+    WORKING_TIME_REGISTRATION_INVALID(4040, "The working time is invalid", HttpStatus.BAD_REQUEST),
     ;
 
     private final int code;

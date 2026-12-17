@@ -21,7 +21,9 @@ import com.nimbusds.jwt.SignedJWT;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -45,9 +47,21 @@ public class AuthenticationService {
     UserRepository userRepository;
     InvalidTokenRepository invalidTokenRepository;
 
-    protected long REFRESH_DURATION = Integer.parseInt(dotenv.get("REFRESH_DURATION"));
-    protected long VALID_DURATION = Integer.parseInt(dotenv.get("VALID_DURATION"));
-    protected String SIGNER_KEY = dotenv.get("SIGNER_KEY");
+    @NonFinal
+    @Value("${jwt.refresh-duration}")
+    protected long REFRESH_DURATION;
+
+    @NonFinal
+    @Value("${jwt.valid-duration}")
+    protected long VALID_DURATION;
+
+    @NonFinal
+    @Value("${jwt.signer-key}")
+    protected String SIGNER_KEY;
+
+//    protected long REFRESH_DURATION = Integer.parseInt(dotenv.get("REFRESH_DURATION"));
+//    protected long VALID_DURATION = Integer.parseInt(dotenv.get("VALID_DURATION"));
+//    protected String SIGNER_KEY = dotenv.get("SIGNER_KEY");
 
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
        PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(10);

@@ -13,6 +13,7 @@ import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.data.repository.query.Param;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,10 +27,18 @@ public class ProjectController {
     ProjectService projectService;
 
     @GetMapping
-//    @PreAuthorize("hasAnyRole('PROJECT_MANAGER', 'ADMIN')")
-    public ApiResponse<List<ProjectResponse>> getProjects() {
-        return ApiResponse.<List<ProjectResponse>>builder().result(projectService.getProjects()).build();
+    public ApiResponse<List<ProjectResponse>> listProjects(
+            @RequestParam(required = false) String customerName,
+            @RequestParam(required = false) String projectName
+    ) {
+        return ApiResponse.<List<ProjectResponse>>builder().result(projectService.listProjects(customerName, projectName)).build();
     }
+
+//    @GetMapping
+////    @PreAuthorize("hasAnyRole('PROJECT_MANAGER', 'ADMIN')")
+//    public ApiResponse<List<ProjectResponse>> getProjects() {
+//        return ApiResponse.<List<ProjectResponse>>builder().result(projectService.getProjects()).build();
+//    }
 
     @GetMapping("/{id}")
 //    @PreAuthorize("hasAnyRole('PROJECT_MANAGER', 'ADMIN')")

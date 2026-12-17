@@ -1,0 +1,27 @@
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /timesheet
+
+spring:
+  datasource:
+    url: ${DATASOURCE_URL}
+    username: ${DATASOURCE_USERNAME}
+    password: ${DATASOURCE_PASSWORD}
+    driver-class-name: org.mariadb.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:validate}
+    show-sql: false
+
+jwt:
+  signer-key: ${SIGNER_KEY}
+  valid-duration: ${VALID_DURATION}
+  refresh-duration: ${REFRESH_DURATION}
+
+logging:
+  level:
+    org.springframework: WARN
+
+app:
+  environment: production

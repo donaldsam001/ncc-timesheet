@@ -3,29 +3,43 @@ package com.ncc.timesheet.service;
 
 import com.ncc.timesheet.dto.request.TimesheetEntryCreationRequest;
 import com.ncc.timesheet.dto.request.TimesheetEntryUpdateRequest;
+import com.ncc.timesheet.dto.request.TimesheetRejectRequest;
 import com.ncc.timesheet.dto.response.TimesheetEntryResponse;
+import com.ncc.timesheet.dto.response.TimesheetResponse;
 import com.ncc.timesheet.entity.Project;
 import com.ncc.timesheet.entity.Task;
 import com.ncc.timesheet.entity.TimesheetEntry;
 import com.ncc.timesheet.entity.User;
 import com.ncc.timesheet.entity.enums.ErrorCode;
+import com.ncc.timesheet.entity.enums.TimesheetPeriod;
 import com.ncc.timesheet.entity.enums.TimesheetStatus;
 import com.ncc.timesheet.exception.ApplicationException;
 import com.ncc.timesheet.mapper.TimesheetEntryMapper;
-import com.ncc.timesheet.repository.ProjectRepository;
-import com.ncc.timesheet.repository.TaskRepository;
-import com.ncc.timesheet.repository.TimesheetEntryRepository;
-import com.ncc.timesheet.repository.UserRepository;
+import com.ncc.timesheet.repository.*;
+import com.ncc.timesheet.service.util.CurrentUserService;
+import com.ncc.timesheet.service.util.TimesheetExcelExporter;
+import com.ncc.timesheet.service.util.ValidateInputService;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.springframework.security.core.context.SecurityContextHolder;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.temporal.TemporalAdjuster;
+import java.time.temporal.TemporalAdjusters;
+import java.util.Date;
 import java.util.List;
 import java.time.LocalDateTime;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -36,8 +50,56 @@ public class TimesheetService {
     ProjectRepository projectRepository;
     TaskRepository taskRepository;
     CurrentUserService currentUserService;
+    ValidateInputService validateInputService;
+    TimesheetExcelExporter timesheetExcelExporter;
+    ProjectMemberRepository projectMemberRepository;
 
-    @Transactional(readOnly = true)
+
+    @Transactional
+    public List<TimesheetResponse> listTimesheetEntry(
+            Long branchId, String projectName, String userName, LocalDate date, TimesheetStatus status,
+            String taskName, TimesheetPeriod period){
+        String projectNameFilter = validateInputService.validateStringInput(projectName);
+        String userNameFilter = validateInputService.validateStringInput(userName);
+        String taskNameFilter = validateInputService.validateStringInput(taskName);
+        LocalDate referenceDate = LocalDate.now();
+        LocalDate[] dates = calculateDateRange(period, referenceDate);
+
+        List<TimesheetEntry> timesheetEntries = timesheetEntryRepository.findForReview(
+                branchId,
+                projectNameFilter,
+                userNameFilter,
+                date,
+                taskNameFilter,
+                dates[0],
+                dates[1],
+                status
+        );
+
+        return timesheetEntries.stream()
+                .map(entry-> timesheetEntryMapper.toTimesheetResponse(entry))
+                .toList();
+    }
+
+//    @Transactional(readOnly = true)
+//    public List<TimesheetResponse> listTimesheetEntry(
+//            String projectName, String userName, LocalDate date, String taskName){
+//        String projectNameFilter = validateInputService.validateStringInput(projectName);
+//        String userNameFilter = validateInputService.validateStringInput(userName);
+//        String taskNameFilter = validateInputService.validateStringInput(taskName);
+//        List<TimesheetEntry> timesheetEntries = timesheetEntryRepository.findAllTimesheet(
+//                projectNameFilter,
+//                userNameFilter,
+//                date,
+//                taskNameFilter
+//        );
+//
+//        return timesheetEntries.stream()
+//                .map(entry-> timesheetEntryMapper.toTimesheetResponse(entry))
+//                .toList();
+//    }
+
+    @Transactional
     public List<TimesheetEntryResponse> getTimesheets(){
         User user = currentUserService.getCurrentuser();
         return timesheetEntryRepository.findAllByUser_Id(user.getId()).stream()
@@ -45,11 +107,45 @@ public class TimesheetService {
                 .toList();
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public TimesheetEntryResponse getTimesheet(Long id){
         return timesheetEntryMapper.toResponse(findOwnedTimesheet(id));
     }
 
+    @Transactional
+    public TimesheetEntryResponse approveTimesheet(Long id){
+        TimesheetEntry entry = findTimesheet(id);
+        validateBeforeApproval(entry);
+
+        User reviewer = currentUserService.getCurrentuser();
+
+//        if (!projectMemberRepository.existsByProjectIdAndUserId(entry.getProject().getId(), reviewer.getId())){
+//            throw new ApplicationException(ErrorCode.INVALID_PROJECT);
+//        }
+
+        entry.setStatus(TimesheetStatus.APPROVED);
+        entry.setApprovedAt(LocalDateTime.now());
+        entry.setApprovedBy(reviewer);
+        timesheetEntryRepository.save(entry);
+
+        return timesheetEntryMapper.toResponse(entry);
+    }
+
+    @Transactional
+    public TimesheetEntryResponse rejectTimesheet(Long id, TimesheetRejectRequest request){
+        TimesheetEntry entry = findTimesheet(id);
+
+        if (! TimesheetStatus.SUBMITTED.equals(entry.getStatus())){
+            throw new ApplicationException(ErrorCode.INVALID_STATUS);
+        }
+
+        entry.setStatus(TimesheetStatus.REJECTED);
+        entry.setRejectReason(request.getReason());
+//        entry.setApprovedBy(user);
+        timesheetEntryRepository.save(entry);
+
+        return timesheetEntryMapper.toResponse(entry);
+    }
 
     @Transactional
     public TimesheetEntryResponse createTimesheetEntry(TimesheetEntryCreationRequest request){
@@ -109,6 +205,18 @@ public class TimesheetService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public void exportToExcel(HttpServletResponse response) throws IOException {
+        List<TimesheetEntry> entries = timesheetEntryRepository.findAll();
+
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        DateFormat format = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss");
+        String currentDateTime = format.format(new Date());
+        response.setHeader("Content-Disposition", "attachment; filename=timesheet_" + currentDateTime + ".xlsx");
+
+        timesheetExcelExporter.export(response, entries);
+    }
+
     private boolean hasMissingRequiredField(TimesheetEntry timesheetEntry) {
         return timesheetEntry.getProject() == null
                 || timesheetEntry.getTask() == null
@@ -147,6 +255,46 @@ public class TimesheetService {
         );
     }
 
+    private LocalDate[] calculateDateRange(TimesheetPeriod period, LocalDate referenceDate){
+        LocalDate startDate;
+        LocalDate endDate;
+
+        switch (period) {
+            case WEEK -> {
+                startDate = referenceDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+                endDate = startDate.plusDays(6);
+            }
+
+            case MONTH -> {
+                startDate = referenceDate.withDayOfMonth(1);
+                endDate = referenceDate.withDayOfMonth(referenceDate.lengthOfMonth());
+            }
+
+            default -> throw new IllegalArgumentException( "Invalid timesheet period");
+        }
+
+        return new LocalDate[]{startDate, endDate};
+    }
+
+    private void validateBeforeApproval(TimesheetEntry entry){
+        if (! TimesheetStatus.SUBMITTED.equals(entry.getStatus())){
+            throw new ApplicationException(ErrorCode.INVALID_STATUS);
+        }
+
+        if(entry.getWorkDate().isAfter(LocalDate.now())){
+            throw new ApplicationException(ErrorCode.INVALID_DATE);
+        }
+
+        if(entry.getHours() == null || entry.getHours().compareTo(BigDecimal.ZERO)<= 0){
+            throw new ApplicationException(ErrorCode.INVALID_WORKING_HOURS);
+        }
+
+        if(!timesheetEntryRepository.existsByUser_IdAndProject_IdAndTask_IdAndWorkDate(
+                entry.getUser().getId(), entry.getProject().getId(),
+                entry.getTask().getId(), entry.getWorkDate())){
+            throw new IllegalArgumentException("Invalid timesheet entry");
+        }
 
 
+    }
 }
