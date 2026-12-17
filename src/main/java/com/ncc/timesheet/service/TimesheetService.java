@@ -26,6 +26,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,6 +41,7 @@ import java.util.Date;
 import java.util.List;
 import java.time.LocalDateTime;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -198,6 +200,9 @@ public class TimesheetService {
 
     public void exportToExcel(HttpServletResponse response) throws IOException {
         List<TimesheetEntry> entries = timesheetEntryRepository.findAll();
+        log.info("==========================================================================================");
+        log.info("size: {}", entries.size());
+
         response.setContentType("application/octet-stream");
         DateFormat format = new SimpleDateFormat("yyyy-MM-dd_HH:mm:ss");
         String currentDateTime = format.format(new Date());

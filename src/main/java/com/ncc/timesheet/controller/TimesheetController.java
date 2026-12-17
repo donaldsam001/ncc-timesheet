@@ -20,7 +20,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @RestController
-@RequestMapping("/timesheet")
+@RequestMapping("/review-timesheet")
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TimesheetController {
@@ -57,7 +57,7 @@ public class TimesheetController {
     public ApiResponse<List<TimesheetResponse>> listTimesheets( @RequestParam(required = false) Long branchId,
             @RequestParam(required = false) String projectName, @RequestParam(required = false) String userName,
             @RequestParam(required = false) LocalDate date, @RequestParam(required = false) String taskName,
-            @RequestParam TimesheetPeriod period, @RequestParam(required = false) TimesheetStatus status
+            @RequestParam(defaultValue = "WEEK") TimesheetPeriod period, @RequestParam(required = false) TimesheetStatus status
             ){
         return ApiResponse.<List<TimesheetResponse>>builder()
                 .result(timesheetService.listTimesheetEntry(branchId, projectName, userName, date, status, taskName, period))
