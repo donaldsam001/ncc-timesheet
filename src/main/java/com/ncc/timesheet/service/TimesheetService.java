@@ -15,10 +15,7 @@ import com.ncc.timesheet.entity.enums.TimesheetPeriod;
 import com.ncc.timesheet.entity.enums.TimesheetStatus;
 import com.ncc.timesheet.exception.ApplicationException;
 import com.ncc.timesheet.mapper.TimesheetEntryMapper;
-import com.ncc.timesheet.repository.ProjectRepository;
-import com.ncc.timesheet.repository.TaskRepository;
-import com.ncc.timesheet.repository.TimesheetEntryRepository;
-import com.ncc.timesheet.repository.UserRepository;
+import com.ncc.timesheet.repository.*;
 import com.ncc.timesheet.service.util.CurrentUserService;
 import com.ncc.timesheet.service.util.TimesheetExcelExporter;
 import com.ncc.timesheet.service.util.ValidateInputService;
@@ -31,6 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.DayOfWeek;
@@ -54,6 +52,8 @@ public class TimesheetService {
     CurrentUserService currentUserService;
     ValidateInputService validateInputService;
     TimesheetExcelExporter timesheetExcelExporter;
+    ProjectMemberRepository projectMemberRepository;
+
 
     @Transactional
     public List<TimesheetResponse> listTimesheetEntry(
@@ -115,13 +115,17 @@ public class TimesheetService {
     @Transactional
     public TimesheetEntryResponse approveTimesheet(Long id){
         TimesheetEntry entry = findTimesheet(id);
-        if (!TimesheetStatus.SUBMITTED.equals(entry.getStatus())){
-            throw new ApplicationException(ErrorCode.INVALID_STATUS);
-        }
-        User user = currentUserService.getCurrentuser();
+        validateBeforeApproval(entry);
+
+        User reviewer = currentUserService.getCurrentuser();
+
+//        if (!projectMemberRepository.existsByProjectIdAndUserId(entry.getProject().getId(), reviewer.getId())){
+//            throw new ApplicationException(ErrorCode.INVALID_PROJECT);
+//        }
+
         entry.setStatus(TimesheetStatus.APPROVED);
         entry.setApprovedAt(LocalDateTime.now());
-        entry.setApprovedBy(user);
+        entry.setApprovedBy(reviewer);
         timesheetEntryRepository.save(entry);
 
         return timesheetEntryMapper.toResponse(entry);
@@ -130,10 +134,11 @@ public class TimesheetService {
     @Transactional
     public TimesheetEntryResponse rejectTimesheet(Long id, TimesheetRejectRequest request){
         TimesheetEntry entry = findTimesheet(id);
-        if (!TimesheetStatus.SUBMITTED.equals(entry.getStatus())){
+
+        if (! TimesheetStatus.SUBMITTED.equals(entry.getStatus())){
             throw new ApplicationException(ErrorCode.INVALID_STATUS);
         }
-        User user = currentUserService.getCurrentuser();
+
         entry.setStatus(TimesheetStatus.REJECTED);
         entry.setRejectReason(request.getReason());
 //        entry.setApprovedBy(user);
@@ -269,5 +274,27 @@ public class TimesheetService {
         }
 
         return new LocalDate[]{startDate, endDate};
+    }
+
+    private void validateBeforeApproval(TimesheetEntry entry){
+        if (! TimesheetStatus.SUBMITTED.equals(entry.getStatus())){
+            throw new ApplicationException(ErrorCode.INVALID_STATUS);
+        }
+
+        if(entry.getWorkDate().isAfter(LocalDate.now())){
+            throw new ApplicationException(ErrorCode.INVALID_DATE);
+        }
+
+        if(entry.getHours() == null || entry.getHours().compareTo(BigDecimal.ZERO)<= 0){
+            throw new ApplicationException(ErrorCode.INVALID_WORKING_HOURS);
+        }
+
+        if(!timesheetEntryRepository.existsByUser_IdAndProject_IdAndTask_IdAndWorkDate(
+                entry.getUser().getId(), entry.getProject().getId(),
+                entry.getTask().getId(), entry.getWorkDate())){
+            throw new IllegalArgumentException("Invalid timesheet entry");
+        }
+
+
     }
 }

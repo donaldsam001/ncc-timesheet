@@ -8,6 +8,9 @@ public enum ErrorCode {
     UNCATEGORIZED_EXCEPTION(4000, "Uncategorized error", HttpStatus.BAD_REQUEST),
     UNAUTHENTICATED(4001, "Unauthenticated", HttpStatus.UNAUTHORIZED),
 
+    INVALID_PROJECT(4447, "Invalid project.", HttpStatus.BAD_REQUEST),
+    INVALID_WORKING_HOURS(4446, "Invalid working hours.", HttpStatus.BAD_REQUEST),
+    INVALID_DATE(4445, "Invalid date.", HttpStatus.BAD_REQUEST),
     INVALID_STATUS(4444, "Invalid status.", HttpStatus.BAD_REQUEST),
     INVALID_TOKEN(4002, "Invalid token.", HttpStatus.FORBIDDEN),
     INVALID_KEY(4003, "Invalid massage key.", HttpStatus.BAD_REQUEST),
