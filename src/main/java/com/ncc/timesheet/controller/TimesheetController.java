@@ -26,13 +26,10 @@ import java.util.List;
 public class TimesheetController {
     TimesheetService timesheetService;
 
-    @PostMapping("/export")
+    @RequestMapping(value = "/export", method = {RequestMethod.GET, RequestMethod.POST})
     @PreAuthorize("hasRole('ADMIN')")
-    public ApiResponse<Void> exportTimesheet(HttpServletResponse response) throws IOException {
+    public void exportTimesheet(HttpServletResponse response) throws IOException {
         timesheetService.exportToExcel(response);
-        return ApiResponse.<Void>builder()
-                .message("Exported")
-                .build();
     }
 
     @PostMapping("/{id}/approve")

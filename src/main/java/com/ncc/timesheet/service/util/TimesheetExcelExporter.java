@@ -2,23 +2,27 @@ package com.ncc.timesheet.service.util;
 
 import com.ncc.timesheet.entity.TimesheetEntry;
 import jakarta.servlet.http.HttpServletResponse;
-import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.CellStyle;
-import org.apache.poi.ss.usermodel.Row;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFFont;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 
+import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@FieldDefaults(level = AccessLevel.PRIVATE)
 @Service
+@RequiredArgsConstructor
 public class TimesheetExcelExporter {
-    private static final String[] HEADERS = {
+    static final String[] HEADERS = {
             "id", "user-email", "project-name", "task-name", "work-date", "work-time",
             "note", "working-type", "status", "submitted-at", "approved-by", "approved-at",
             "reject-reason", "created-at", "updated-at"

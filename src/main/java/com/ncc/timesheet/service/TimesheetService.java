@@ -55,7 +55,7 @@ public class TimesheetService {
     ValidateInputService validateInputService;
     TimesheetExcelExporter timesheetExcelExporter;
 
-    @Transactional(readOnly = true)
+    @Transactional
     public List<TimesheetResponse> listTimesheetEntry(
             Long branchId, String projectName, String userName, LocalDate date, TimesheetStatus status,
             String taskName, TimesheetPeriod period){
@@ -99,7 +99,7 @@ public class TimesheetService {
 //                .toList();
 //    }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public List<TimesheetEntryResponse> getTimesheets(){
         User user = currentUserService.getCurrentuser();
         return timesheetEntryRepository.findAllByUser_Id(user.getId()).stream()
@@ -107,12 +107,12 @@ public class TimesheetService {
                 .toList();
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public TimesheetEntryResponse getTimesheet(Long id){
         return timesheetEntryMapper.toResponse(findOwnedTimesheet(id));
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public TimesheetEntryResponse approveTimesheet(Long id){
         TimesheetEntry entry = findTimesheet(id);
         if (!TimesheetStatus.SUBMITTED.equals(entry.getStatus())){
@@ -122,11 +122,12 @@ public class TimesheetService {
         entry.setStatus(TimesheetStatus.APPROVED);
         entry.setApprovedAt(LocalDateTime.now());
         entry.setApprovedBy(user);
+        timesheetEntryRepository.save(entry);
 
         return timesheetEntryMapper.toResponse(entry);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public TimesheetEntryResponse rejectTimesheet(Long id, TimesheetRejectRequest request){
         TimesheetEntry entry = findTimesheet(id);
         if (!TimesheetStatus.SUBMITTED.equals(entry.getStatus())){
@@ -136,6 +137,7 @@ public class TimesheetService {
         entry.setStatus(TimesheetStatus.REJECTED);
         entry.setRejectReason(request.getReason());
 //        entry.setApprovedBy(user);
+        timesheetEntryRepository.save(entry);
 
         return timesheetEntryMapper.toResponse(entry);
     }
@@ -198,18 +200,14 @@ public class TimesheetService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
     public void exportToExcel(HttpServletResponse response) throws IOException {
         List<TimesheetEntry> entries = timesheetEntryRepository.findAll();
-        log.info("==========================================================================================");
-        log.info("size: {}", entries.size());
 
-        response.setContentType("application/octet-stream");
-        DateFormat format = new SimpleDateFormat("yyyy-MM-dd_HH:mm:ss");
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        DateFormat format = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss");
         String currentDateTime = format.format(new Date());
-        String headerKey = "Content-Disposition";
-
-        String headerValue = "attachment; filename=timesheet_" + currentDateTime + ".xlsx";
-        response.setHeader(headerKey, headerValue);
+        response.setHeader("Content-Disposition", "attachment; filename=timesheet_" + currentDateTime + ".xlsx");
 
         timesheetExcelExporter.export(response, entries);
     }

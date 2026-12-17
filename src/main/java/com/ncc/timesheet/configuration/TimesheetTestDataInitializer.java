@@ -44,7 +44,8 @@ public class TimesheetTestDataInitializer implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        User user = userRepository.findByEmail(ADMIN_EMAIL)
+
+        User user = userRepository.findById(2L)
                 .orElseThrow(() -> new IllegalStateException("Admin user must be initialized first"));
         Project project = projectRepository.findByCodeIgnoreCase(PROJECT_CODE)
                 .orElseGet(() -> projectRepository.save(Project.builder()
