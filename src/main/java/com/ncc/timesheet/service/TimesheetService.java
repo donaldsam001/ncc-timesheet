@@ -3,6 +3,7 @@ package com.ncc.timesheet.service;
 
 import com.ncc.timesheet.dto.request.TimesheetEntryCreationRequest;
 import com.ncc.timesheet.dto.request.TimesheetEntryUpdateRequest;
+import com.ncc.timesheet.dto.request.TimesheetRejectRequest;
 import com.ncc.timesheet.dto.response.TimesheetEntryResponse;
 import com.ncc.timesheet.dto.response.TimesheetResponse;
 import com.ncc.timesheet.entity.Project;
@@ -102,6 +103,33 @@ public class TimesheetService {
         return timesheetEntryMapper.toResponse(findOwnedTimesheet(id));
     }
 
+    @Transactional(readOnly = true)
+    public TimesheetEntryResponse approveTimesheet(Long id){
+        TimesheetEntry entry = findTimesheet(id);
+        if (!TimesheetStatus.SUBMITTED.equals(entry.getStatus())){
+            throw new ApplicationException(ErrorCode.INVALID_STATUS);
+        }
+        User user = currentUserService.getCurrentuser();
+        entry.setStatus(TimesheetStatus.APPROVED);
+        entry.setApprovedAt(LocalDateTime.now());
+        entry.setApprovedBy(user);
+
+        return timesheetEntryMapper.toResponse(entry);
+    }
+
+    @Transactional(readOnly = true)
+    public TimesheetEntryResponse rejectTimesheet(Long id, TimesheetRejectRequest request){
+        TimesheetEntry entry = findTimesheet(id);
+        if (!TimesheetStatus.SUBMITTED.equals(entry.getStatus())){
+            throw new ApplicationException(ErrorCode.INVALID_STATUS);
+        }
+        User user = currentUserService.getCurrentuser();
+        entry.setStatus(TimesheetStatus.REJECTED);
+        entry.setRejectReason(request.getReason());
+//        entry.setApprovedBy(user);
+
+        return timesheetEntryMapper.toResponse(entry);
+    }
 
     @Transactional
     public TimesheetEntryResponse createTimesheetEntry(TimesheetEntryCreationRequest request){

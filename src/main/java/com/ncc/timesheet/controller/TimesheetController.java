@@ -1,10 +1,13 @@
 package com.ncc.timesheet.controller;
 
+import com.ncc.timesheet.dto.request.TimesheetRejectRequest;
 import com.ncc.timesheet.dto.response.ApiResponse;
+import com.ncc.timesheet.dto.response.TimesheetEntryResponse;
 import com.ncc.timesheet.dto.response.TimesheetResponse;
 import com.ncc.timesheet.entity.enums.TimesheetPeriod;
 import com.ncc.timesheet.entity.enums.TimesheetStatus;
 import com.ncc.timesheet.service.TimesheetService;
+import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -20,6 +23,23 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TimesheetController {
     TimesheetService timesheetService;
+
+    @PostMapping("/{id}/approve")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    public ApiResponse<TimesheetEntryResponse> approveTimesheet(@PathVariable Long id){
+        return ApiResponse.<TimesheetEntryResponse>builder()
+                .result(timesheetService.approveTimesheet(id))
+                .build();
+    }
+
+    @PostMapping("/{id}/reject")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    public ApiResponse<TimesheetEntryResponse> rejectTimesheet(
+            @PathVariable Long id, @RequestBody @Valid TimesheetRejectRequest request){
+        return ApiResponse.<TimesheetEntryResponse>builder()
+                .result(timesheetService.rejectTimesheet(id, request))
+                .build();
+    }
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
