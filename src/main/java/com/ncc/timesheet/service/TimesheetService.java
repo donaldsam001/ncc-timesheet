@@ -20,17 +20,23 @@ import com.ncc.timesheet.repository.TaskRepository;
 import com.ncc.timesheet.repository.TimesheetEntryRepository;
 import com.ncc.timesheet.repository.UserRepository;
 import com.ncc.timesheet.service.util.CurrentUserService;
+import com.ncc.timesheet.service.util.TimesheetExcelExporter;
 import com.ncc.timesheet.service.util.ValidateInputService;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjuster;
 import java.time.temporal.TemporalAdjusters;
+import java.util.Date;
 import java.util.List;
 import java.time.LocalDateTime;
 
@@ -45,6 +51,7 @@ public class TimesheetService {
     TaskRepository taskRepository;
     CurrentUserService currentUserService;
     ValidateInputService validateInputService;
+    TimesheetExcelExporter timesheetExcelExporter;
 
     @Transactional(readOnly = true)
     public List<TimesheetResponse> listTimesheetEntry(
@@ -187,6 +194,19 @@ public class TimesheetService {
         return timesheetEntryRepository.saveAll(drafts).stream()
                 .map(timesheetEntryMapper::toResponse)
                 .toList();
+    }
+
+    public void exportToExcel(HttpServletResponse response) throws IOException {
+        List<TimesheetEntry> entries = timesheetEntryRepository.findAll();
+        response.setContentType("application/octet-stream");
+        DateFormat format = new SimpleDateFormat("yyyy-MM-dd_HH:mm:ss");
+        String currentDateTime = format.format(new Date());
+        String headerKey = "Content-Disposition";
+
+        String headerValue = "attachment; filename=timesheet_" + currentDateTime + ".xlsx";
+        response.setHeader(headerKey, headerValue);
+
+        timesheetExcelExporter.export(response, entries);
     }
 
     private boolean hasMissingRequiredField(TimesheetEntry timesheetEntry) {

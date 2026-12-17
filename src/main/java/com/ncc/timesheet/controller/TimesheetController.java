@@ -7,6 +7,7 @@ import com.ncc.timesheet.dto.response.TimesheetResponse;
 import com.ncc.timesheet.entity.enums.TimesheetPeriod;
 import com.ncc.timesheet.entity.enums.TimesheetStatus;
 import com.ncc.timesheet.service.TimesheetService;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +15,7 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -23,6 +25,15 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TimesheetController {
     TimesheetService timesheetService;
+
+    @PostMapping("/export")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<Void> exportTimesheet(HttpServletResponse response) throws IOException {
+        timesheetService.exportToExcel(response);
+        return ApiResponse.<Void>builder()
+                .message("Exported")
+                .build();
+    }
 
     @PostMapping("/{id}/approve")
     @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
