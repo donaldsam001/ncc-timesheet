@@ -21,7 +21,6 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.AutoPopulatingList;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -52,6 +51,9 @@ public class AbsenceRequestService {
     public AbsenceRequestService(AbsenceRequestRepository repo, AbsenceRequestMapper mapper,
                                  LeaveTypeRepository leaveTypeRepository, CurrentUserService service,
                                 @Qualifier("mockEmailService") EmailService emailService,
+//                              EmailService emailService,
+//  if not declare target service it user the @Primary
+
                                  UserRepository userRepository){
         this.absenceRequestRepository= repo;
         this.absenceRequestMapper=mapper;
@@ -140,8 +142,7 @@ public class AbsenceRequestService {
         entity.setStatus(RequestStatus.PENDING);
         absenceRequestRepository.save(entity);
 
-        User projectManager = userRepository.findTrainer(user.getId())
-                .orElseThrow(()-> new ApplicationException(ErrorCode.USER_NOT_EXISTED));
+        User projectManager = user.getTrainer();
         emailService.sendEmail(projectManager.getEmail(), "Absence request");
 
         return absenceRequestMapper.toResponse(entity);
