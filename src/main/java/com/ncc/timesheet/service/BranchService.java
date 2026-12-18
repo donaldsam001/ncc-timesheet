@@ -13,6 +13,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,11 +22,38 @@ import java.util.List;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
+//@RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class BranchService {
-    BranchMapper branchMapper;
-    BranchRepository branchRepository;
+//    BranchMapper branchMapper;
+//    BranchRepository branchRepository;
+
+    // CONSTRUCTOR INJECTION without annotation @RequiredArgsConstructor
+
+    private final BranchMapper branchMapper;
+    private final BranchRepository branchRepository;
+
+    public BranchService() {
+        this.branchMapper = null;
+        this.branchRepository = null;
+    }
+
+    // Spring uses this one because of @Autowired
+    @Autowired
+    public BranchService(BranchMapper branchMapper, BranchRepository branchRepository) {
+        this.branchMapper = branchMapper;
+        this.branchRepository = branchRepository;
+    }
+
+    // FIELD INJECTION: cannot use with final
+    // hide dependency
+    // hard for unit test
+    //
+//    @Autowired
+//    private BranchMapper branchMapper;
+//
+//    @Autowired
+//    private BranchRepository branchRepository;
 
     @Transactional
     public BranchResponse createBranch(BranchCreationRequest request){
