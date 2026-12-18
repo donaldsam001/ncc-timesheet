@@ -33,7 +33,8 @@ public class SecurityConfig {
 
     private final String SIGNER_KEY = dotenv.get("SIGNER_KEY");
 
-    @Bean
+
+    @Bean // write method for providing object for Spring
     public SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception {
         httpSecurity
                 .csrf(csrf -> csrf.disable())

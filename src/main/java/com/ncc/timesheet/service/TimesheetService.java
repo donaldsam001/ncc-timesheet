@@ -33,7 +33,6 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.temporal.TemporalAdjuster;
 import java.time.temporal.TemporalAdjusters;
 import java.util.Date;
 import java.util.List;
@@ -101,7 +100,7 @@ public class TimesheetService {
 
     @Transactional
     public List<TimesheetEntryResponse> getTimesheets(){
-        User user = currentUserService.getCurrentuser();
+        User user = currentUserService.getCurrentUser();
         return timesheetEntryRepository.findAllByUser_Id(user.getId()).stream()
                 .map(timesheetEntry -> timesheetEntryMapper.toResponse(timesheetEntry))
                 .toList();
@@ -117,7 +116,7 @@ public class TimesheetService {
         TimesheetEntry entry = findTimesheet(id);
         validateBeforeApproval(entry);
 
-        User reviewer = currentUserService.getCurrentuser();
+        User reviewer = currentUserService.getCurrentUser();
 
 //        if (!projectMemberRepository.existsByProjectIdAndUserId(entry.getProject().getId(), reviewer.getId())){
 //            throw new ApplicationException(ErrorCode.INVALID_PROJECT);
@@ -149,7 +148,7 @@ public class TimesheetService {
 
     @Transactional
     public TimesheetEntryResponse createTimesheetEntry(TimesheetEntryCreationRequest request){
-        User user = currentUserService.getCurrentuser();
+        User user = currentUserService.getCurrentUser();
         TimesheetEntry timesheetEntry = timesheetEntryMapper.toEntity(request);
         timesheetEntry.setStatus(TimesheetStatus.DRAFT);
         timesheetEntry.setUser(user);
@@ -186,7 +185,7 @@ public class TimesheetService {
 
     @Transactional
     public List<TimesheetEntryResponse> submitTimesheets() {
-        User user = currentUserService.getCurrentuser();
+        User user = currentUserService.getCurrentUser();
         List<TimesheetEntry> drafts = timesheetEntryRepository
                 .findAllByUser_IdAndStatus(user.getId(), TimesheetStatus.DRAFT);
 
@@ -230,7 +229,7 @@ public class TimesheetService {
 
     private TimesheetEntry findOwnedTimesheet(Long id) {
         TimesheetEntry timesheetEntry = findTimesheet(id);
-        User user = currentUserService.getCurrentuser();
+        User user = currentUserService.getCurrentUser();
 
         if (!timesheetEntry.getUser().getId().equals(user.getId())) {
             throw new ApplicationException(ErrorCode.TIMESHEET_ENTRY_NOT_FOUND);

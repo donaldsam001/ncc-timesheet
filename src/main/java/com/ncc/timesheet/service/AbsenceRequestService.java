@@ -17,10 +17,11 @@ import com.ncc.timesheet.repository.LeaveTypeRepository;
 import com.ncc.timesheet.repository.UserRepository;
 import com.ncc.timesheet.service.util.CurrentUserService;
 import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.AutoPopulatingList;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -28,14 +29,37 @@ import java.time.YearMonth;
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+//@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class AbsenceRequestService {
-    AbsenceRequestRepository absenceRequestRepository;
-    AbsenceRequestMapper absenceRequestMapper;
-    LeaveTypeRepository leaveTypeRepository;
-    UserRepository userRepository;
-    CurrentUserService currentUserService;
+    final AbsenceRequestRepository absenceRequestRepository;
+    final AbsenceRequestMapper absenceRequestMapper;
+    final LeaveTypeRepository leaveTypeRepository;
+    final UserRepository userRepository;
+    final CurrentUserService currentUserService;
+
+    final EmailService emailService;
+
+    // SETTER INJECTION
+//    dependency is not require
+//    change dependency after init
+//    configure dependency after init
+//    @Autowired
+//    void setEmailService(EmailService emailService){
+//        this.emailService = emailService;
+//    }
+
+    public AbsenceRequestService(AbsenceRequestRepository repo, AbsenceRequestMapper mapper,
+                                 LeaveTypeRepository leaveTypeRepository, CurrentUserService service,
+                                @Qualifier("mockEmailService") EmailService emailService,
+                                 UserRepository userRepository){
+        this.absenceRequestRepository= repo;
+        this.absenceRequestMapper=mapper;
+        this.leaveTypeRepository=leaveTypeRepository;
+        this.emailService=emailService;
+        this.currentUserService=service;
+        this.userRepository=userRepository;
+    }
 
     // For ADMIN role
     @Transactional(readOnly = true)
@@ -90,7 +114,7 @@ public class AbsenceRequestService {
     // For myself
     @Transactional(readOnly = true)
     public List<LeaveRequestResponse> getAllMyLeaveRequests() {
-        User user = currentUserService.getCurrentuser();
+        User user = currentUserService.getCurrentUser();
         return absenceRequestRepository.findAllByUser_IdOrderByAbsenceDateDesc(user.getId()).stream()
                 .map(absenceRequestMapper::toResponse)
                 .toList();
@@ -103,7 +127,7 @@ public class AbsenceRequestService {
 
     @Transactional
     public LeaveRequestResponse createLeaveRequest(AbsenceRequestCreationRequest request) {
-        User user = currentUserService.getCurrentuser();
+        User user = currentUserService.getCurrentUser();
         validateDates(request.getAbsenceDate());
 
         if(absenceRequestRepository.existsByAbsenceDateAndAbsenceType(request.getAbsenceDate(), request.getAbsenceType())){
@@ -114,12 +138,18 @@ public class AbsenceRequestService {
         entity.setUser(user);
         entity.setLeaveType(findActiveLeaveType(request.getLeaveTypeId()));
         entity.setStatus(RequestStatus.PENDING);
-        return absenceRequestMapper.toResponse(absenceRequestRepository.save(entity));
+        absenceRequestRepository.save(entity);
+
+        User projectManager = userRepository.findTrainer(user.getId())
+                .orElseThrow(()-> new ApplicationException(ErrorCode.USER_NOT_EXISTED));
+        emailService.sendEmail(projectManager.getEmail(), "Absence request");
+
+        return absenceRequestMapper.toResponse(entity);
     }
 
     @Transactional
     public LeaveRequestResponse updateLeaveRequest(Long id, AbsenceRequestUpdateRequest request) {
-        User user = currentUserService.getCurrentuser();
+        User user = currentUserService.getCurrentUser();
         AbsenceRequest entity = absenceRequestRepository.findById(id).orElseThrow(
                 ()-> new ApplicationException(ErrorCode.ABSENCE_REQUEST_NOT_FOUND)
         );
@@ -144,7 +174,7 @@ public class AbsenceRequestService {
     private AbsenceRequest findOwnedRequest(Long id) {
         AbsenceRequest request = absenceRequestRepository.findById(id)
                 .orElseThrow(() -> new ApplicationException(ErrorCode.ABSENCE_REQUEST_NOT_FOUND));
-        User user = currentUserService.getCurrentuser();
+        User user = currentUserService.getCurrentUser();
 
         if (!request.getUser().getId().equals(user.getId())) {
             throw new ApplicationException(ErrorCode.ABSENCE_REQUEST_NOT_FOUND);

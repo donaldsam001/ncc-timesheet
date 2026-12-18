@@ -6,7 +6,7 @@ import org.springframework.stereotype.Service;
 
 @Slf4j
 @Profile("dev")
-@Service
+@Service("mockEmailService")
 public class MockEmailService implements EmailService {
 
     @Override
