@@ -47,6 +47,9 @@ public class AuthenticationService {
     UserRepository userRepository;
     InvalidTokenRepository invalidTokenRepository;
 
+    // Singleton + Dependency injection
+    PasswordEncoder passwordEncoder;
+
     @NonFinal
     @Value("${jwt.refresh-duration}")
     protected long REFRESH_DURATION;
@@ -64,7 +67,6 @@ public class AuthenticationService {
 //    protected String SIGNER_KEY = dotenv.get("SIGNER_KEY");
 
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
-       PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(10);
        var user = userRepository.findByEmail(request.getEmail())
                .orElseThrow(()-> new ApplicationException(ErrorCode.USER_NOT_EXISTED));
 

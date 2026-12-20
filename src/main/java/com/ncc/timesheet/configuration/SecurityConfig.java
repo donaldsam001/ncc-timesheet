@@ -21,6 +21,12 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
+
+    @Bean(initMethod = "customInit", destroyMethod = "customDestroy")
+    public LifeCycleDemo beanLifeCycle(){
+        return new LifeCycleDemo();
+    }
+
     Dotenv dotenv = Dotenv.load();
 
 

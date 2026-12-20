@@ -11,11 +11,13 @@ import com.ncc.timesheet.exception.ApplicationException;
 import com.ncc.timesheet.mapper.UserMapper;
 import com.ncc.timesheet.repository.RoleRepository;
 import com.ncc.timesheet.repository.UserRepository;
+import com.ncc.timesheet.service.util.UserSession;
 import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.repository.core.support.RepositoryMethodInvocationListener;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -29,10 +31,20 @@ import java.util.Set;
 @Slf4j
 @Service
 public class UserService {
+    ObjectProvider<UserSession> userSession;
     UserRepository userRepository;
     UserMapper userMapper;
     BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder(10);
     RoleRepository roleRepository;
+
+    public void testPrototypeSCope(){
+        UserSession user1 = userSession.getObject();
+        UserSession user2 = userSession.getObject();
+
+        if (user1 != user2){
+            System.out.println("2 user have the difference UserSession");
+        }
+    }
 
     @Transactional
     public UserResponse createUser(UserCreationRequest request){
@@ -105,6 +117,8 @@ public class UserService {
 
     public List<UserResponse> getUsers(){
         List<User> users = userRepository.findAll();
+        testPrototypeSCope();
+
         return users.stream()
                 .map(userMapper::toUserResponse) // = .map(user -> userMapper.toUserResponse(user))
                 .toList();
