@@ -9,6 +9,7 @@ import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFFont;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
@@ -22,14 +23,17 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class TimesheetExcelExporter {
+    final ObjectProvider<TimesheetExportJob> provider;
+
     static final String[] HEADERS = {
             "id", "user-email", "project-name", "task-name", "work-date", "work-time",
             "note", "working-type", "status", "submitted-at", "approved-by", "approved-at",
             "reject-reason", "created-at", "updated-at"
     };
 
-    public void export(HttpServletResponse response, List<TimesheetEntry> entries) throws IOException {
+    public void export(HttpServletResponse response, List<TimesheetEntry> entries, Integer month, Integer year) throws IOException {
         try (XSSFWorkbook workbook = new XSSFWorkbook()) {
+
             XSSFSheet sheet = workbook.createSheet("Timesheet Entry");
             CellStyle headerStyle = createStyle(workbook, true);
             CellStyle dataStyle = createStyle(workbook, false);
@@ -64,6 +68,9 @@ public class TimesheetExcelExporter {
                 sheet.autoSizeColumn(column);
             }
             workbook.write(response.getOutputStream());
+            TimesheetExportJob job = provider.getObject();
+            job.configure(month, year);
+            job.execute();
         }
     }
 

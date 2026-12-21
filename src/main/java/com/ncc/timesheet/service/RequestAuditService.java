@@ -13,7 +13,7 @@ public class RequestAuditService {
     RequestInfo requestInfo;
 
     public String logRequest(){
-        System.out.println(requestInfo.getRequestMethod()
+        System.out.println(requestInfo.getRequestId() + " | " + requestInfo.getRequestMethod()
         + " " + requestInfo.getRequestUri());
         return requestInfo.getRequestMethod() + " " + requestInfo.getRequestUri();
     }

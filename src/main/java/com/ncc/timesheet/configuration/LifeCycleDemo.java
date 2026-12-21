@@ -14,21 +14,21 @@ public class LifeCycleDemo implements InitializingBean, DisposableBean {
 
     @PostConstruct
     public void postConstruct() {
-        System.out.println("2. @PostConstruct");
+        System.out.println("2. @PostConstruct - Bean initialized");
     }
 
     @Override
     public void afterPropertiesSet() {
-        System.out.println("3. afterPropertiesSet()");
+        System.out.println("3. afterPropertiesSet() - Bean is ready to use");
     }
 
     public void customInit() {
-        System.out.println("4. customInit()");
+        System.out.println("4. customInit() ");
     }
 
     @PreDestroy
     public void preDestroy() {
-        System.out.println("5. @PreDestroy");
+        System.out.println("5. @PreDestroy - Bean is destroying");
     }
 
     @Override
