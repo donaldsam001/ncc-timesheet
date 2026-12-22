@@ -3,6 +3,7 @@ package com.ncc.timesheet.service;
 
 import com.ncc.timesheet.dto.request.TimesheetEntryCreationRequest;
 import com.ncc.timesheet.dto.request.TimesheetEntryUpdateRequest;
+import com.ncc.timesheet.dto.request.TimesheetFilterRequest;
 import com.ncc.timesheet.dto.request.TimesheetRejectRequest;
 import com.ncc.timesheet.dto.response.TimesheetEntryResponse;
 import com.ncc.timesheet.dto.response.TimesheetResponse;
@@ -36,6 +37,7 @@ import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.time.LocalDateTime;
 
 @Slf4j
@@ -53,6 +55,31 @@ public class TimesheetService {
     TimesheetExcelExporter timesheetExcelExporter;
     ProjectMemberRepository projectMemberRepository;
 
+    @Transactional
+    public List<TimesheetResponse> listTimesheetEntry(TimesheetFilterRequest request){
+        String projectNameFilter = validateInputService.validateStringInput(request.getProjectName());
+        String userNameFilter = validateInputService.validateStringInput(request.getUserName());
+        String taskNameFilter = validateInputService.validateStringInput(request.getTaskName());
+        LocalDate referenceDate = LocalDate.now();
+        TimesheetPeriod period = Objects.requireNonNullElse(
+                request.getPeriod(), TimesheetPeriod.WEEK);
+        LocalDate[] dates = calculateDateRange(period, referenceDate);
+
+        List<TimesheetEntry> timesheetEntries = timesheetEntryRepository.findForReview(
+                request.getBranchId(),
+                projectNameFilter,
+                userNameFilter,
+                request.getDate(),
+                taskNameFilter,
+                dates[0],
+                dates[1],
+                request.getStatus()
+        );
+
+        return timesheetEntries.stream()
+                .map(entry-> timesheetEntryMapper.toTimesheetResponse(entry))
+                .toList();
+    }
 
     @Transactional
     public List<TimesheetResponse> listTimesheetEntry(
