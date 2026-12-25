@@ -12,3 +12,10 @@ spring:
 jwt:
   access-token-expiration: 3600000
   refresh-token-expiration: 604800000
+
+mail:
+  host: ${MAIL_HOST:localhost}
+  port: ${MAIL_PORT:587}
+  username: ${MAIL_USERNAME:}
+  password: ${MAIL_PASSWORD:}
+  from: ${MAIL_FROM:${MAIL_USERNAME:no-reply@timesheet.local}}

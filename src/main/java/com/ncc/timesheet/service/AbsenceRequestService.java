@@ -19,6 +19,7 @@ import com.ncc.timesheet.service.util.CurrentUserService;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +27,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 @Service
 //@RequiredArgsConstructor
@@ -50,7 +53,7 @@ public class AbsenceRequestService {
 
     public AbsenceRequestService(AbsenceRequestRepository repo, AbsenceRequestMapper mapper,
                                  LeaveTypeRepository leaveTypeRepository, CurrentUserService service,
-                                @Qualifier("mockEmailService") EmailService emailService,
+                                @Qualifier("smtpEmailService") EmailService emailService,
 //                              EmailService emailService,
 //  if not declare target service it user the @Primary
 
@@ -143,7 +146,14 @@ public class AbsenceRequestService {
         absenceRequestRepository.save(entity);
 
         User projectManager = user.getTrainer();
-        emailService.sendEmail(projectManager.getEmail(), "Absence request");
+        emailService.sendTemplateEmail(
+                projectManager.getEmail(),
+                "absence-request",
+                "email.absence.subject",
+                Map.of("employeeName", user.getFullName(),
+                        "absenceDate", request.getAbsenceDate(),
+                        "absenceType", request.getAbsenceType()),
+                LocaleContextHolder.getLocale());
 
         return absenceRequestMapper.toResponse(entity);
     }

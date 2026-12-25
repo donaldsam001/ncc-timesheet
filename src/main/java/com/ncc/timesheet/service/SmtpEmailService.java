@@ -2,15 +2,25 @@ package com.ncc.timesheet.service;
 
 import com.ncc.timesheet.entity.User;
 import com.ncc.timesheet.repository.UserRepository;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
+import org.thymeleaf.context.Context;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 @Slf4j
 @Profile({"dev", "alpha", "beta", "stg", "prod"})
@@ -19,13 +29,53 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SmtpEmailService implements EmailService {
     private final UserRepository userRepository;
+    private final JavaMailSender mailSender;
+    private final SpringTemplateEngine templateEngine;
+    private final MessageSource messageSource;
+    @Value("${mail.from:${mail.username:no-reply@timesheet.local}}")
+    private String fromAddress;
 
     @Override
     public void sendEmail(String to, String content){
-        log.info("SMTP email {}",to);
-        log.info("Body: {}",content);
+        sendEmail(to, "Timesheet", content);
+    }
 
-        // implement
+    private void sendEmail(String to, String subject, String content) {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, false, "UTF-8");
+            helper.setFrom(fromAddress);
+            helper.setTo(to);
+            helper.setSubject(subject);
+            helper.setText(content, false);
+            mailSender.send(message);
+            log.info("SMTP email sent to {}", to);
+        } catch (MessagingException exception) {
+            throw new IllegalStateException("Could not create email for " + to, exception);
+        }
+    }
+
+    @Override
+    public void sendTemplateEmail(String to, String template, String subjectCode,
+                                  Map<String, Object> variables, Locale locale) {
+        Locale resolvedLocale = locale == null ? Locale.ENGLISH : locale;
+        Context context = new Context(resolvedLocale);
+        context.setVariables(variables == null ? Map.of() : variables);
+        String html = templateEngine.process(template, context);
+        String subject = messageSource.getMessage(subjectCode, null, resolvedLocale);
+
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            helper.setFrom(fromAddress);
+            helper.setTo(to);
+            helper.setSubject(subject);
+            helper.setText(html, true);
+            mailSender.send(message);
+            log.info("SMTP template email sent to {} with locale {}", to, resolvedLocale);
+        } catch (MessagingException exception) {
+            throw new IllegalStateException("Could not create template email for " + to, exception);
+        }
     }
 
     @Scheduled(cron = "0 0 0 20 12 *", zone = "Asia/Ho_Chi_Minh")
