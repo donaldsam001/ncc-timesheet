@@ -14,5 +14,8 @@ public interface UserMapper {
     @Mapping(target = "email", source = "email")
     @Mapping(target = "fullName", source = "fullName")
     @Mapping(target = "status", source = "status")
+    @Mapping(target = "branchId", source = "branch.id")
+    @Mapping(target = "positionId", source = "position.id")
+    @Mapping(target = "trainerId", source = "trainer.id")
     UserResponse toUserResponse(User user);
 }

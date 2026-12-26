@@ -9,6 +9,7 @@ import com.ncc.timesheet.entity.User;
 import com.ncc.timesheet.entity.enums.CommonStatus;
 import com.ncc.timesheet.entity.enums.ErrorCode;
 import com.ncc.timesheet.entity.enums.RequestStatus;
+import com.ncc.timesheet.event.TemplateEmailRequestedEvent;
 import com.ncc.timesheet.exception.ApplicationException;
 import com.ncc.timesheet.mapper.AbsenceRequestMapper;
 
@@ -18,7 +19,7 @@ import com.ncc.timesheet.repository.UserRepository;
 import com.ncc.timesheet.service.util.CurrentUserService;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
-import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,7 +28,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 @Service
@@ -40,28 +40,16 @@ public class AbsenceRequestService {
     final UserRepository userRepository;
     final CurrentUserService currentUserService;
 
-    final EmailService emailService;
-
-    // SETTER INJECTION
-//    dependency is not require
-//    change dependency after init
-//    configure dependency after init
-//    @Autowired
-//    void setEmailService(EmailService emailService){
-//        this.emailService = emailService;
-//    }
+    final ApplicationEventPublisher eventPublisher;
 
     public AbsenceRequestService(AbsenceRequestRepository repo, AbsenceRequestMapper mapper,
                                  LeaveTypeRepository leaveTypeRepository, CurrentUserService service,
-                                @Qualifier("smtpEmailService") EmailService emailService,
-//                              EmailService emailService,
-//  if not declare target service it user the @Primary
-
+                                 ApplicationEventPublisher eventPublisher,
                                  UserRepository userRepository){
         this.absenceRequestRepository= repo;
         this.absenceRequestMapper=mapper;
         this.leaveTypeRepository=leaveTypeRepository;
-        this.emailService=emailService;
+        this.eventPublisher=eventPublisher;
         this.currentUserService=service;
         this.userRepository=userRepository;
     }
@@ -146,18 +134,19 @@ public class AbsenceRequestService {
         absenceRequestRepository.save(entity);
 
         User projectManager = user.getTrainer();
-        emailService.sendTemplateEmail(
+        eventPublisher.publishEvent(new TemplateEmailRequestedEvent(
                 projectManager.getEmail(),
-                "absence-request",
+                "email/absence-request",
                 "email.absence.subject",
                 Map.of("employeeName", user.getFullName(),
                         "absenceDate", request.getAbsenceDate(),
                         "absenceType", request.getAbsenceType()),
-                LocaleContextHolder.getLocale());
+                LocaleContextHolder.getLocale()));
 
         return absenceRequestMapper.toResponse(entity);
     }
 
+    // ADMIN: APPROVE/ REJECT
     @Transactional
     public LeaveRequestResponse updateLeaveRequest(Long id, AbsenceRequestUpdateRequest request) {
         User user = currentUserService.getCurrentUser();
@@ -171,6 +160,16 @@ public class AbsenceRequestService {
         entity.setApprovedBy(user);
         entity.setApprovedAt(LocalDateTime.now());
         absenceRequestRepository.save(entity);
+
+        eventPublisher.publishEvent(new TemplateEmailRequestedEvent(
+                entity.getUser().getEmail(),
+                "email/absence-response",
+                "email.absence.response.subject",
+                Map.of("projectManager", user.getFullName(),
+                        "requestStatus", entity.getStatus(),
+                        "absenceDate", entity.getAbsenceDate(),
+                        "absenceType", entity.getAbsenceType()),
+                LocaleContextHolder.getLocale()));
 
         return absenceRequestMapper.toResponse(entity);
     }

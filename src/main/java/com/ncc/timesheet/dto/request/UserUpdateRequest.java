@@ -23,6 +23,10 @@ public class UserUpdateRequest {
 
     private CommonStatus status;
 
+    private Long trainerId;
+
+    private UserType userType;
+
     private UserLevel level;
 
     private LocalDate startDate;

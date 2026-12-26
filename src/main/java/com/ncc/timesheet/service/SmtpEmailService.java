@@ -9,6 +9,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -17,7 +20,6 @@ import org.thymeleaf.context.Context;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 import org.springframework.beans.factory.annotation.Value;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -56,6 +58,7 @@ public class SmtpEmailService implements EmailService {
     }
 
     @Override
+    @Async("emailTaskExecutor")
     public void sendTemplateEmail(String to, String template, String subjectCode,
                                   Map<String, Object> variables, Locale locale) {
         Locale resolvedLocale = locale == null ? Locale.ENGLISH : locale;
@@ -76,6 +79,34 @@ public class SmtpEmailService implements EmailService {
         } catch (MessagingException exception) {
             throw new IllegalStateException("Could not create template email for " + to, exception);
         }
+    }
+
+    public void sendMimeMessage(String to, String subject, String content) {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            helper.setFrom(fromAddress);
+            helper.setTo(to);
+            helper.setSubject(subject);
+            helper.setText(content, false);
+            helper.addAttachment("DevOps_AI_Roadmap_2026.pdf",
+                    new ClassPathResource("document/DevOps_AI_Roadmap_2026.pdf"));
+            helper.addAttachment("images.jpeg", new ClassPathResource("image/images.jpeg"));
+            mailSender.send(message);
+            log.info("SMTP email sent to {}", to);
+        } catch (MessagingException exception) {
+            throw new IllegalStateException("Could not create email for " + to, exception);
+        }
+    }
+
+    public void sendSimpleMailMessage(String to, String subject, String content){
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(fromAddress);
+        message.setTo(to);
+        message.setSubject(subject);
+        message.setText(content);
+
+        mailSender.send(message);
     }
 
     @Scheduled(cron = "0 0 0 20 12 *", zone = "Asia/Ho_Chi_Minh")

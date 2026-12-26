@@ -92,6 +92,13 @@ public class UserService {
             user.setFullName(request.getFullName());
         }
 
+        if (request.getTrainerId() != null) {
+            User trainer = userRepository.findById(request.getTrainerId()).orElseThrow(
+                    ()->new ApplicationException(ErrorCode.USER_NOT_EXISTED)
+            );
+            user.setTrainer(trainer);
+        }
+
         if (request.getSalary() != null) {
             user.setSalary(request.getSalary());
         }
