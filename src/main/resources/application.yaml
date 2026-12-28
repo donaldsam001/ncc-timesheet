@@ -8,6 +8,11 @@ spring:
     import: optional:file:.env[.properties]
   application:
     name: timesheet
+  jpa:
+    properties:
+      hibernate:
+        cache:
+          use_second_level_cache: false
 
 jwt:
   access-token-expiration: 3600000

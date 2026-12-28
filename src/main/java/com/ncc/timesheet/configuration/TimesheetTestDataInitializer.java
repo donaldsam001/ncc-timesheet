@@ -8,6 +8,7 @@ import com.ncc.timesheet.entity.TimesheetEntry;
 import com.ncc.timesheet.entity.User;
 import com.ncc.timesheet.entity.enums.CommonStatus;
 import com.ncc.timesheet.entity.enums.TimesheetStatus;
+import com.ncc.timesheet.entity.enums.UserLevel;
 import com.ncc.timesheet.entity.enums.UserType;
 import com.ncc.timesheet.entity.enums.WorkType;
 import com.ncc.timesheet.entity.enums.WorkingType;
@@ -47,6 +48,8 @@ public class TimesheetTestDataInitializer implements ApplicationRunner {
     @Value("${mail.project-manager}")
     private String PROJECT_MANAGER_EMAIL;
     private static final String TEST_PASSWORD = "Password123!";
+    private static final String JUNIOR_EXAMPLE_EMAIL = "repository.alice@ncc.test";
+    private static final String SENIOR_EXAMPLE_EMAIL = "repository.zoe@ncc.test";
 
     private final ProjectRepository projectRepository;
     private final ProjectMemberRepository projectMemberRepository;
@@ -60,8 +63,10 @@ public class TimesheetTestDataInitializer implements ApplicationRunner {
     @Transactional
     public void run(ApplicationArguments args) {
 
-        User projectManager = initUser(PROJECT_MANAGER_EMAIL, "Timesheet Project Manager", "PROJECT_MANAGER");
-        User employee = initUser(EMPLOYEE_EMAIL, "Timesheet Employee", "EMPLOYEE");
+        User projectManager = initUser(PROJECT_MANAGER_EMAIL, "Timesheet Project Manager", "PROJECT_MANAGER", null);
+        User employee = initUser(EMPLOYEE_EMAIL, "Timesheet Employee", "EMPLOYEE", UserLevel.JUNIOR);
+        initUser(JUNIOR_EXAMPLE_EMAIL, "Alice Repository Employee", "EMPLOYEE", UserLevel.JUNIOR);
+        initUser(SENIOR_EXAMPLE_EMAIL, "Zoe Repository Employee", "EMPLOYEE", UserLevel.SENIOR);
         Project project = projectRepository.findByCodeIgnoreCase(PROJECT_CODE)
                 .orElseGet(() -> projectRepository.save(Project.builder()
                         .code(PROJECT_CODE)
@@ -83,7 +88,7 @@ public class TimesheetTestDataInitializer implements ApplicationRunner {
                 employee.getEmail(), projectManager.getEmail());
     }
 
-    private User initUser(String email, String fullName, String roleName) {
+    private User initUser(String email, String fullName, String roleName, UserLevel level) {
         Role role = roleRepository.findByName(roleName)
                 .orElseThrow(() -> new IllegalStateException("Role must be initialized first: " + roleName));
         User user = userRepository.findByEmail(email).orElseGet(() -> User.builder()
@@ -92,8 +97,12 @@ public class TimesheetTestDataInitializer implements ApplicationRunner {
                 .passwordHash(passwordEncoder.encode(TEST_PASSWORD))
                 .status(CommonStatus.ACTIVE)
                 .userType(UserType.STAFF)
+                .level(level)
                 .build());
         user.setStatus(CommonStatus.ACTIVE);
+        if (level != null && user.getLevel() == null) {
+            user.setLevel(level);
+        }
         user.getRoles().add(role);
         return userRepository.save(user);
     }

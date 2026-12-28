@@ -19,6 +19,8 @@ spring:
     properties:
       hibernate:
         format_sql: true
+        cache:
+          use_query_cache: true
 
 jwt:
   signer-key: ${SIGNER_KEY}
