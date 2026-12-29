@@ -8,6 +8,7 @@ import com.ncc.timesheet.repository.projection.UserOpenProjection;
 import jakarta.persistence.QueryHint;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -62,6 +63,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
     List<User> findByLevel(UserLevel level, Sort sort);
 
     Page<User> findByLevel(UserLevel level, Pageable pageable);
+
+    Slice<User> findSliceByLevel(UserLevel level, Pageable pageable);
 
     @Query(
             value = "SELECT u FROM User u WHERE u.level = :level",

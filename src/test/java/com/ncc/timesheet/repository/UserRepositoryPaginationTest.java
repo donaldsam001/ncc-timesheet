@@ -9,6 +9,7 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.Sort;
 import org.springframework.test.context.ActiveProfiles;
 
@@ -54,6 +55,36 @@ class UserRepositoryPaginationTest {
             assertThat(page0.hasNext()).isTrue();
             assertThat(page1.isLast()).isTrue();
         }
+    }
+
+    @Test
+    void sliceReturnsTheSameRowsAsPageAndReportsWhetherAnotherSliceExists() {
+        User first = save("First Junior", "first-junior@example.test", UserLevel.JUNIOR);
+        User second = save("Second Junior", "second-junior@example.test", UserLevel.JUNIOR);
+        User third = save("Third Junior", "third-junior@example.test", UserLevel.JUNIOR);
+        save("Other Senior", "other-senior@example.test", UserLevel.SENIOR);
+        entityManager.flush();
+        entityManager.clear();
+
+        Pageable firstRequest = PageRequest.of(0, 2, Sort.by("id"));
+        Slice<User> firstSlice = users.findSliceByLevel(UserLevel.JUNIOR, firstRequest);
+        Page<User> firstPage = users.findByLevel(UserLevel.JUNIOR, firstRequest);
+        Slice<User> secondSlice = users.findSliceByLevel(UserLevel.JUNIOR,
+                PageRequest.of(1, 2, Sort.by("id")));
+        Slice<User> emptySlice = users.findSliceByLevel(UserLevel.JUNIOR,
+                PageRequest.of(2, 2, Sort.by("id")));
+
+        assertThat(firstSlice.getContent()).extracting(User::getId)
+                .containsExactly(first.getId(), second.getId());
+        assertThat(firstSlice.getContent()).extracting(User::getId)
+                .containsExactlyElementsOf(firstPage.getContent().stream().map(User::getId).toList());
+        assertThat(firstSlice.hasNext()).isTrue();
+        assertThat(secondSlice.getContent()).extracting(User::getId)
+                .containsExactly(third.getId());
+        assertThat(secondSlice.hasNext()).isFalse();
+        assertThat(emptySlice.getContent()).isEmpty();
+        assertThat(emptySlice.hasNext()).isFalse();
+        assertThat(firstPage.getTotalElements()).isEqualTo(3);
     }
 
     private User save(String fullName, String email, UserLevel level) {

@@ -25,6 +25,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -192,6 +193,13 @@ public class UserService {
         Pageable pageable = PageRequest.of(page, size, Sort.by("id"));
         return userRepository.findByLevel(level, pageable)
                 .map(user -> userMapper.toUserResponse(user));
+    }
+
+    @Transactional(readOnly = true)
+    public Slice<UserResponse> testSlice(UserLevel level, int page, int size){
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id"));
+        return userRepository.findSliceByLevel(level, pageable)
+                .map(userMapper::toUserResponse);
     }
 
     @Transactional(readOnly = true)
