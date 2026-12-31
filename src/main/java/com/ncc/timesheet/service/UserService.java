@@ -2,28 +2,39 @@ package com.ncc.timesheet.service;
 
 import com.ncc.timesheet.dto.request.UserCreationRequest;
 import com.ncc.timesheet.dto.request.UserUpdateRequest;
+import com.ncc.timesheet.dto.response.BrieflyUserResponse;
 import com.ncc.timesheet.dto.response.UserResponse;
 import com.ncc.timesheet.entity.Role;
 import com.ncc.timesheet.entity.User;
 import com.ncc.timesheet.entity.enums.CommonStatus;
 import com.ncc.timesheet.entity.enums.ErrorCode;
+import com.ncc.timesheet.entity.enums.UserLevel;
 import com.ncc.timesheet.exception.ApplicationException;
 import com.ncc.timesheet.mapper.UserMapper;
 import com.ncc.timesheet.repository.RoleRepository;
 import com.ncc.timesheet.repository.UserRepository;
+import com.ncc.timesheet.repository.projection.UserClosedProjection;
+import com.ncc.timesheet.repository.projection.UserOpenProjection;
 import com.ncc.timesheet.service.util.UserSession;
-import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.data.repository.core.support.RepositoryMethodInvocationListener;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -128,6 +139,89 @@ public class UserService {
 
         return users.stream()
                 .map(userMapper::toUserResponse) // = .map(user -> userMapper.toUserResponse(user))
+                .toList();
+    }
+
+    // NATIVE QUERY
+    @Transactional(readOnly = true)
+    public List<UserResponse> getUsersByNativeQuery(){
+        List<User> users = userRepository.nativeQuery();
+        testPrototypeSCope();
+
+        return users.stream()
+                .map(userMapper::toUserResponse) // = .map(user -> userMapper.toUserResponse(user))
+                .toList();
+    }
+
+    // CUSTOMIZING RESULT WITH CLASS CONSTRUCTORS
+    @Transactional(readOnly = true)
+    public List<BrieflyUserResponse> getUsersWithCustomizingResult(){
+        Map<Long, BrieflyUserResponse> users = new LinkedHashMap<>();
+        for (BrieflyUserResponse row : userRepository.customizingResult()) {
+            users.merge(row.getId(), row, (user, next) -> {
+                user.getRoles().addAll(next.getRoles());
+                return user;
+            });
+        }
+        return List.copyOf(users.values());
+    }
+
+    @Transactional(readOnly = true)
+    public List<UserClosedProjection> closedProjections(String fullName){
+        return userRepository.findByFullNameContainingIgnoreCase(fullName);
+    }
+
+    @Transactional(readOnly = true)
+    public List<UserOpenProjection> openProjections(UserLevel level){
+        return userRepository.findByLevel(level);
+    }
+
+    // SORT
+    @Transactional(readOnly = true)
+    public List<UserResponse> testSorting(UserLevel level){
+        Sort sort = Sort.by(Sort.Direction.ASC, "fullName")
+                .and(Sort.by("id"));
+        List<User> users = userRepository.findByLevel(level, sort);
+
+        return users.stream()
+                .map(user -> userMapper.toUserResponse(user))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<UserResponse> testPageable(UserLevel level, int page, int size){
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id"));
+        return userRepository.findByLevel(level, pageable)
+                .map(user -> userMapper.toUserResponse(user));
+    }
+
+    @Transactional(readOnly = true)
+    public Slice<UserResponse> testSlice(UserLevel level, int page, int size){
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id"));
+        return userRepository.findSliceByLevel(level, pageable)
+                .map(userMapper::toUserResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<UserResponse> testJPQL(UserLevel level, int page, int size){
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id"));
+        return userRepository.findPageByLevelJPQL(level, pageable)
+                .map(user -> userMapper.toUserResponse(user));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<UserResponse> testNativeQuery(UserLevel level, int page, int size){
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id"));
+        return userRepository.findPageByLevelNativeQuery(level, pageable)
+                .map(user -> userMapper.toUserResponse(user));
+    }
+
+    @Transactional(readOnly = true)
+    public List<UserResponse> testCacheQuery(UserLevel level){
+        List<User> users = userRepository.findCachedQuery(level);
+
+        return users.stream()
+                .map(user -> userMapper.toUserResponse(user))
                 .toList();
     }
 
