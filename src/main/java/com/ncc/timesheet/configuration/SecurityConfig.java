@@ -5,6 +5,8 @@ import javax.crypto.spec.SecretKeySpec;
 import io.github.cdimascio.dotenv.Dotenv;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -21,6 +23,12 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
+
+    @Bean(initMethod = "customInit", destroyMethod = "customDestroy")
+    public LifeCycleDemo beanLifeCycle(){
+        return new LifeCycleDemo();
+    }
+
     Dotenv dotenv = Dotenv.load();
 
 
@@ -33,7 +41,8 @@ public class SecurityConfig {
 
     private final String SIGNER_KEY = dotenv.get("SIGNER_KEY");
 
-    @Bean
+
+    @Bean // write method for providing object for Spring
     public SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception {
         httpSecurity
                 .csrf(csrf -> csrf.disable())
@@ -50,6 +59,12 @@ public class SecurityConfig {
                 );
 
         return httpSecurity.build();
+    }
+
+    @Bean
+    public AuthenticationManager authenticationManager(
+            AuthenticationConfiguration configuration) throws Exception{
+        return configuration.getAuthenticationManager();
     }
 
     @Bean

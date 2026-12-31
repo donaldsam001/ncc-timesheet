@@ -19,6 +19,7 @@ public interface TimesheetEntryRepository extends JpaRepository<TimesheetEntry, 
     boolean existsByUser_IdAndProject_IdAndTask_IdAndWorkDate(
             Long userId, Long projectId, Long taskId, LocalDate workDate);
 
+    // MANUAL CUSTOM QUERY
     @Query("""
     SELECT te
     FROM TimesheetEntry te

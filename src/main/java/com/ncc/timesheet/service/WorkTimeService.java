@@ -43,7 +43,7 @@ public class WorkTimeService {
     }
 
     public WorkTimeResponse registerWorkingTime(WorkTimeRegistrationRequest request){
-        User user = currentUserService.getCurrentuser();
+        User user = currentUserService.getCurrentUser();
 
         validateWorkingTime(request);
 
@@ -60,7 +60,7 @@ public class WorkTimeService {
     }
 
     public WorkTimeResponse updateWorkingTime(Long id, UpdateWorkTimeRegistrationRequest request){
-        User user = currentUserService.getCurrentuser();
+        User user = currentUserService.getCurrentUser();
 
         WorkingTimeRegistration workingTimeRegistration = workTimeRepository.findById(id)
                 .orElseThrow(()-> new ApplicationException(ErrorCode.WORKING_TIME_REGISTRATION_NOT_FOUND));
@@ -78,7 +78,7 @@ public class WorkTimeService {
     }
 
     public void cancelRegister(Long id){
-        User user = currentUserService.getCurrentuser();
+        User user = currentUserService.getCurrentUser();
 
         WorkingTimeRegistration workingTimeRegistration = workTimeRepository.findById(id)
                 .orElseThrow(()-> new ApplicationException(ErrorCode.WORKING_TIME_REGISTRATION_NOT_FOUND));

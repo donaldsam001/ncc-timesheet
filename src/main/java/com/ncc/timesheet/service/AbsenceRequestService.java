@@ -9,6 +9,7 @@ import com.ncc.timesheet.entity.User;
 import com.ncc.timesheet.entity.enums.CommonStatus;
 import com.ncc.timesheet.entity.enums.ErrorCode;
 import com.ncc.timesheet.entity.enums.RequestStatus;
+import com.ncc.timesheet.event.TemplateEmailRequestedEvent;
 import com.ncc.timesheet.exception.ApplicationException;
 import com.ncc.timesheet.mapper.AbsenceRequestMapper;
 
@@ -17,8 +18,9 @@ import com.ncc.timesheet.repository.LeaveTypeRepository;
 import com.ncc.timesheet.repository.UserRepository;
 import com.ncc.timesheet.service.util.CurrentUserService;
 import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,16 +28,31 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.Map;
 
 @Service
-@RequiredArgsConstructor
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+//@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class AbsenceRequestService {
-    AbsenceRequestRepository absenceRequestRepository;
-    AbsenceRequestMapper absenceRequestMapper;
-    LeaveTypeRepository leaveTypeRepository;
-    UserRepository userRepository;
-    CurrentUserService currentUserService;
+    final AbsenceRequestRepository absenceRequestRepository;
+    final AbsenceRequestMapper absenceRequestMapper;
+    final LeaveTypeRepository leaveTypeRepository;
+    final UserRepository userRepository;
+    final CurrentUserService currentUserService;
+
+    final ApplicationEventPublisher eventPublisher;
+
+    public AbsenceRequestService(AbsenceRequestRepository repo, AbsenceRequestMapper mapper,
+                                 LeaveTypeRepository leaveTypeRepository, CurrentUserService service,
+                                 ApplicationEventPublisher eventPublisher,
+                                 UserRepository userRepository){
+        this.absenceRequestRepository= repo;
+        this.absenceRequestMapper=mapper;
+        this.leaveTypeRepository=leaveTypeRepository;
+        this.eventPublisher=eventPublisher;
+        this.currentUserService=service;
+        this.userRepository=userRepository;
+    }
 
     // For ADMIN role
     @Transactional(readOnly = true)
@@ -90,7 +107,7 @@ public class AbsenceRequestService {
     // For myself
     @Transactional(readOnly = true)
     public List<LeaveRequestResponse> getAllMyLeaveRequests() {
-        User user = currentUserService.getCurrentuser();
+        User user = currentUserService.getCurrentUser();
         return absenceRequestRepository.findAllByUser_IdOrderByAbsenceDateDesc(user.getId()).stream()
                 .map(absenceRequestMapper::toResponse)
                 .toList();
@@ -103,7 +120,7 @@ public class AbsenceRequestService {
 
     @Transactional
     public LeaveRequestResponse createLeaveRequest(AbsenceRequestCreationRequest request) {
-        User user = currentUserService.getCurrentuser();
+        User user = currentUserService.getCurrentUser();
         validateDates(request.getAbsenceDate());
 
         if(absenceRequestRepository.existsByAbsenceDateAndAbsenceType(request.getAbsenceDate(), request.getAbsenceType())){
@@ -114,12 +131,25 @@ public class AbsenceRequestService {
         entity.setUser(user);
         entity.setLeaveType(findActiveLeaveType(request.getLeaveTypeId()));
         entity.setStatus(RequestStatus.PENDING);
-        return absenceRequestMapper.toResponse(absenceRequestRepository.save(entity));
+        absenceRequestRepository.save(entity);
+
+        User projectManager = user.getTrainer();
+        eventPublisher.publishEvent(new TemplateEmailRequestedEvent(
+                projectManager.getEmail(),
+                "email/absence-request",
+                "email.absence.subject",
+                Map.of("employeeName", user.getFullName(),
+                        "absenceDate", request.getAbsenceDate(),
+                        "absenceType", request.getAbsenceType()),
+                LocaleContextHolder.getLocale()));
+
+        return absenceRequestMapper.toResponse(entity);
     }
 
+    // ADMIN: APPROVE/ REJECT
     @Transactional
     public LeaveRequestResponse updateLeaveRequest(Long id, AbsenceRequestUpdateRequest request) {
-        User user = currentUserService.getCurrentuser();
+        User user = currentUserService.getCurrentUser();
         AbsenceRequest entity = absenceRequestRepository.findById(id).orElseThrow(
                 ()-> new ApplicationException(ErrorCode.ABSENCE_REQUEST_NOT_FOUND)
         );
@@ -130,6 +160,16 @@ public class AbsenceRequestService {
         entity.setApprovedBy(user);
         entity.setApprovedAt(LocalDateTime.now());
         absenceRequestRepository.save(entity);
+
+        eventPublisher.publishEvent(new TemplateEmailRequestedEvent(
+                entity.getUser().getEmail(),
+                "email/absence-response",
+                "email.absence.response.subject",
+                Map.of("projectManager", user.getFullName(),
+                        "requestStatus", entity.getStatus(),
+                        "absenceDate", entity.getAbsenceDate(),
+                        "absenceType", entity.getAbsenceType()),
+                LocaleContextHolder.getLocale()));
 
         return absenceRequestMapper.toResponse(entity);
     }
@@ -144,7 +184,7 @@ public class AbsenceRequestService {
     private AbsenceRequest findOwnedRequest(Long id) {
         AbsenceRequest request = absenceRequestRepository.findById(id)
                 .orElseThrow(() -> new ApplicationException(ErrorCode.ABSENCE_REQUEST_NOT_FOUND));
-        User user = currentUserService.getCurrentuser();
+        User user = currentUserService.getCurrentUser();
 
         if (!request.getUser().getId().equals(user.getId())) {
             throw new ApplicationException(ErrorCode.ABSENCE_REQUEST_NOT_FOUND);

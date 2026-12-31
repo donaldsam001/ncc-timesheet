@@ -17,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import tools.jackson.databind.ObjectMapper;
@@ -48,6 +49,15 @@ public class PermissionService {
 
     public List<PermissionResponse> getAllPermissions() {
         return permissionRepository.findAll()
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<PermissionResponse> getCurrentUserPermissions(String email) {
+        return rolePermissionRepository
+                .findGrantedPermissionsByUserEmail(email)
                 .stream()
                 .map(this::toResponse)
                 .toList();

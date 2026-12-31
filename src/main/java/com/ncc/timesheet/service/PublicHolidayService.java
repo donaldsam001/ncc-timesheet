@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
@@ -26,7 +27,7 @@ public class PublicHolidayService {
     PublicHolidayRepository publicHolidayRepository;
     PublicHolidayMapper publicHolidayMapper;
 
-    @Transactional(readOnly = true)
+    @Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
     public List<PublicHolidayResponse> getPublicHolidays(Integer year, Integer month){
         List<PublicHoliday> holidays;
         if (year == null && month != null) {
@@ -63,12 +64,14 @@ public class PublicHolidayService {
                 .toList();
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(propagation = Propagation.NOT_SUPPORTED, readOnly = true)
     public PublicHolidayResponse getPublicHoliday(Long id){
         return publicHolidayMapper.toResponse(findPublicHoliday(id));
     }
 
-    @Transactional
+    @Transactional(
+            propagation = Propagation.REQUIRED,
+            rollbackFor = RuntimeException.class)
     public PublicHolidayResponse createPublicHoliday(PublicHolidayCreationRequest request){
         validatePeriod(request.getHolidayDate(), request.getEndDate());
 
@@ -81,7 +84,11 @@ public class PublicHolidayService {
         return publicHolidayMapper.toResponse(publicHolidayRepository.save(holiday));
     }
 
-    @Transactional
+    @Transactional(
+            propagation = Propagation.REQUIRES_NEW,
+            rollbackFor = Exception.class,
+            noRollbackFor = IllegalArgumentException.class
+    )
     public PublicHolidayResponse updatePublicHoliday(Long id, PublicHolidayUpdateRequest request){
         validatePeriod(request.getHolidayDate(), request.getEndDate());
         PublicHoliday publicHoliday = findPublicHoliday(id);

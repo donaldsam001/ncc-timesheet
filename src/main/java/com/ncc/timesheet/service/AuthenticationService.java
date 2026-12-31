@@ -3,7 +3,6 @@ package com.ncc.timesheet.service;
 import com.ncc.timesheet.dto.request.AuthenticationRequest;
 import com.ncc.timesheet.dto.request.IntrospectRequest;
 import com.ncc.timesheet.dto.request.RefreshRequest;
-import com.ncc.timesheet.dto.response.ApiResponse;
 import com.ncc.timesheet.dto.response.AuthenticationResponse;
 import com.ncc.timesheet.dto.response.IntrospectResponse;
 import com.ncc.timesheet.entity.*;
@@ -15,7 +14,6 @@ import com.ncc.timesheet.repository.UserRepository;
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jose.crypto.MACVerifier;
-import com.nimbusds.jwt.JWTClaimNames;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import lombok.AccessLevel;
@@ -24,7 +22,6 @@ import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -36,7 +33,6 @@ import java.util.stream.Collectors;
 
 import io.github.cdimascio.dotenv.Dotenv;
 import org.springframework.util.CollectionUtils;
-import org.springframework.util.StringUtils;
 
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @RequiredArgsConstructor
@@ -46,6 +42,9 @@ public class AuthenticationService {
     Dotenv dotenv = Dotenv.load();
     UserRepository userRepository;
     InvalidTokenRepository invalidTokenRepository;
+
+    // Singleton + Dependency injection
+    PasswordEncoder passwordEncoder;
 
     @NonFinal
     @Value("${jwt.refresh-duration}")
@@ -64,7 +63,6 @@ public class AuthenticationService {
 //    protected String SIGNER_KEY = dotenv.get("SIGNER_KEY");
 
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
-       PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(10);
        var user = userRepository.findByEmail(request.getEmail())
                .orElseThrow(()-> new ApplicationException(ErrorCode.USER_NOT_EXISTED));
 

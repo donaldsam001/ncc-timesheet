@@ -3,6 +3,7 @@ package com.ncc.timesheet.service;
 
 import com.ncc.timesheet.dto.request.TimesheetEntryCreationRequest;
 import com.ncc.timesheet.dto.request.TimesheetEntryUpdateRequest;
+import com.ncc.timesheet.dto.request.TimesheetFilterRequest;
 import com.ncc.timesheet.dto.request.TimesheetRejectRequest;
 import com.ncc.timesheet.dto.response.TimesheetEntryResponse;
 import com.ncc.timesheet.dto.response.TimesheetResponse;
@@ -25,6 +26,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
@@ -33,10 +35,10 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.temporal.TemporalAdjuster;
 import java.time.temporal.TemporalAdjusters;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.time.LocalDateTime;
 
 @Slf4j
@@ -54,6 +56,31 @@ public class TimesheetService {
     TimesheetExcelExporter timesheetExcelExporter;
     ProjectMemberRepository projectMemberRepository;
 
+    @Transactional
+    public List<TimesheetResponse> listTimesheetEntry(TimesheetFilterRequest request){
+        String projectNameFilter = validateInputService.validateStringInput(request.getProjectName());
+        String userNameFilter = validateInputService.validateStringInput(request.getUserName());
+        String taskNameFilter = validateInputService.validateStringInput(request.getTaskName());
+        LocalDate referenceDate = LocalDate.now();
+        TimesheetPeriod period = Objects.requireNonNullElse(
+                request.getPeriod(), TimesheetPeriod.WEEK);
+        LocalDate[] dates = calculateDateRange(period, referenceDate);
+
+        List<TimesheetEntry> timesheetEntries = timesheetEntryRepository.findForReview(
+                request.getBranchId(),
+                projectNameFilter,
+                userNameFilter,
+                request.getDate(),
+                taskNameFilter,
+                dates[0],
+                dates[1],
+                request.getStatus()
+        );
+
+        return timesheetEntries.stream()
+                .map(entry-> timesheetEntryMapper.toTimesheetResponse(entry))
+                .toList();
+    }
 
     @Transactional
     public List<TimesheetResponse> listTimesheetEntry(
@@ -101,7 +128,7 @@ public class TimesheetService {
 
     @Transactional
     public List<TimesheetEntryResponse> getTimesheets(){
-        User user = currentUserService.getCurrentuser();
+        User user = currentUserService.getCurrentUser();
         return timesheetEntryRepository.findAllByUser_Id(user.getId()).stream()
                 .map(timesheetEntry -> timesheetEntryMapper.toResponse(timesheetEntry))
                 .toList();
@@ -117,7 +144,7 @@ public class TimesheetService {
         TimesheetEntry entry = findTimesheet(id);
         validateBeforeApproval(entry);
 
-        User reviewer = currentUserService.getCurrentuser();
+        User reviewer = currentUserService.getCurrentUser();
 
 //        if (!projectMemberRepository.existsByProjectIdAndUserId(entry.getProject().getId(), reviewer.getId())){
 //            throw new ApplicationException(ErrorCode.INVALID_PROJECT);
@@ -149,7 +176,7 @@ public class TimesheetService {
 
     @Transactional
     public TimesheetEntryResponse createTimesheetEntry(TimesheetEntryCreationRequest request){
-        User user = currentUserService.getCurrentuser();
+        User user = currentUserService.getCurrentUser();
         TimesheetEntry timesheetEntry = timesheetEntryMapper.toEntity(request);
         timesheetEntry.setStatus(TimesheetStatus.DRAFT);
         timesheetEntry.setUser(user);
@@ -184,9 +211,9 @@ public class TimesheetService {
         timesheetEntryRepository.delete(timesheetEntry);
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
     public List<TimesheetEntryResponse> submitTimesheets() {
-        User user = currentUserService.getCurrentuser();
+        User user = currentUserService.getCurrentUser();
         List<TimesheetEntry> drafts = timesheetEntryRepository
                 .findAllByUser_IdAndStatus(user.getId(), TimesheetStatus.DRAFT);
 
@@ -213,8 +240,11 @@ public class TimesheetService {
         DateFormat format = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss");
         String currentDateTime = format.format(new Date());
         response.setHeader("Content-Disposition", "attachment; filename=timesheet_" + currentDateTime + ".xlsx");
+        LocalDate now = LocalDate.now();
 
-        timesheetExcelExporter.export(response, entries);
+        Integer month = now.getMonthValue();
+        Integer year = now.getYear();
+        timesheetExcelExporter.export(response, entries, month, year);
     }
 
     private boolean hasMissingRequiredField(TimesheetEntry timesheetEntry) {
@@ -230,7 +260,7 @@ public class TimesheetService {
 
     private TimesheetEntry findOwnedTimesheet(Long id) {
         TimesheetEntry timesheetEntry = findTimesheet(id);
-        User user = currentUserService.getCurrentuser();
+        User user = currentUserService.getCurrentUser();
 
         if (!timesheetEntry.getUser().getId().equals(user.getId())) {
             throw new ApplicationException(ErrorCode.TIMESHEET_ENTRY_NOT_FOUND);

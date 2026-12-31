@@ -8,7 +8,24 @@ spring:
     import: optional:file:.env[.properties]
   application:
     name: timesheet
+  jpa:
+    properties:
+      hibernate:
+        cache:
+          use_second_level_cache: false
 
 jwt:
   access-token-expiration: 3600000
   refresh-token-expiration: 604800000
+
+mail:
+  host: ${MAIL_HOST:localhost}
+  port: ${MAIL_PORT:587}
+  username: ${MAIL_USERNAME:}
+  employee: ${EMPLOYEE_EMAIL:}
+  project-manager: ${PROJECT_MANAGER_EMAIL:}
+  password: ${MAIL_PASSWORD:}
+  from: ${MAIL_FROM:${MAIL_USERNAME:no-reply@timesheet.local}}
+
+external:
+  additional-api: ${ADDITION_API:https://jsonplaceholder.typicode.com}

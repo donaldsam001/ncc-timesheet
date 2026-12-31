@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 public class CurrentUserService {
     UserRepository userRepository;
 
-    public User getCurrentuser(){
+    public User getCurrentUser(){
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if(authentication == null || !authentication.isAuthenticated()
