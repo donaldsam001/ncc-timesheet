@@ -7,10 +7,12 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ProjectMemberRepository extends JpaRepository<ProjectMember, Long> {
     boolean existsByProjectIdAndUserId(Long projectId, Long userId);
+    Optional<ProjectMember> findByProjectIdAndUserId(Long projectId, Long userId);
     List<ProjectMember> findAllByProjectId(Long projectId);
 
     @EntityGraph(attributePaths = {"project"})

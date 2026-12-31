@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{email.absence.title}">New absence request</title>
+</head>
+<body>
+<h2 th:text="#{email.absence.title}">New absence request</h2>
+<p th:text="#{email.absence.message(${employeeName}, ${absenceDate})}">
+    An employee submitted an absence request.
+</p>
+<p>
+    <strong th:text="#{email.absence.type}">Absence type</strong>:
+    <span th:text="${absenceType}">FULL_DAY</span>
+</p>
+</body>
+</html>
