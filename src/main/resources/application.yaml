@@ -26,3 +26,6 @@ mail:
   project-manager: ${PROJECT_MANAGER_EMAIL:}
   password: ${MAIL_PASSWORD:}
   from: ${MAIL_FROM:${MAIL_USERNAME:no-reply@timesheet.local}}
+
+external:
+  additional-api: ${ADDITION_API:https://jsonplaceholder.typicode.com}
