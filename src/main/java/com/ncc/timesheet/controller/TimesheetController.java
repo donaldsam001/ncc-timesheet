@@ -1,5 +1,6 @@
 package com.ncc.timesheet.controller;
 
+import com.ncc.timesheet.dto.request.TimesheetFilterRequest;
 import com.ncc.timesheet.dto.request.TimesheetRejectRequest;
 import com.ncc.timesheet.dto.response.ApiResponse;
 import com.ncc.timesheet.dto.response.TimesheetEntryResponse;
@@ -26,6 +27,16 @@ import java.util.List;
 public class TimesheetController {
     TimesheetService timesheetService;
 
+    @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    public ApiResponse<List<TimesheetResponse>> listTimesheets(
+            @ModelAttribute TimesheetFilterRequest request
+            ){
+        return ApiResponse.<List<TimesheetResponse>>builder()
+                .result(timesheetService.listTimesheetEntry(request))
+                .build();
+    }
+
     @RequestMapping(value = "/export", method = {RequestMethod.GET, RequestMethod.POST})
     @PreAuthorize("hasRole('ADMIN')")
     public void exportTimesheet(HttpServletResponse response) throws IOException {
@@ -49,17 +60,17 @@ public class TimesheetController {
                 .build();
     }
 
-    @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
-    public ApiResponse<List<TimesheetResponse>> listTimesheets( @RequestParam(required = false) Long branchId,
-            @RequestParam(required = false) String projectName, @RequestParam(required = false) String userName,
-            @RequestParam(required = false) LocalDate date, @RequestParam(required = false) String taskName,
-            @RequestParam(defaultValue = "WEEK") TimesheetPeriod period, @RequestParam(required = false) TimesheetStatus status
-            ){
-        return ApiResponse.<List<TimesheetResponse>>builder()
-                .result(timesheetService.listTimesheetEntry(branchId, projectName, userName, date, status, taskName, period))
-                .build();
-    }
+//    @GetMapping
+//    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+//    public ApiResponse<List<TimesheetResponse>> listTimesheets( @RequestParam(required = false) Long branchId,
+//            @RequestParam(required = false) String projectName, @RequestParam(required = false) String userName,
+//            @RequestParam(required = false) LocalDate date, @RequestParam(required = false) String taskName,
+//            @RequestParam(defaultValue = "WEEK") TimesheetPeriod period, @RequestParam(required = false) TimesheetStatus status
+//            ){
+//        return ApiResponse.<List<TimesheetResponse>>builder()
+//                .result(timesheetService.listTimesheetEntry(branchId, projectName, userName, date, status, taskName, period))
+//                .build();
+//    }
 
 //    @GetMapping
 //    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")

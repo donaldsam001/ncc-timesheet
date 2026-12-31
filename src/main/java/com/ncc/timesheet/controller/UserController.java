@@ -23,6 +23,13 @@ public class UserController {
     UserService userService;
     PermissionService permissionService;
 
+    @GetMapping("/profile")
+    public String getProfile(
+            @RequestHeader(value = "X-Request-Id", required = false) String requestId
+    ){
+        return "Request ID: " + requestId;
+    }
+
     @PostMapping()
     public ApiResponse<UserResponse> createUser(@RequestBody @Valid UserCreationRequest request){
         return ApiResponse.<UserResponse>builder()
