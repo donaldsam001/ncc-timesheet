@@ -212,8 +212,11 @@ public class TimesheetService {
         DateFormat format = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss");
         String currentDateTime = format.format(new Date());
         response.setHeader("Content-Disposition", "attachment; filename=timesheet_" + currentDateTime + ".xlsx");
+        LocalDate now = LocalDate.now();
 
-        timesheetExcelExporter.export(response, entries);
+        Integer month = now.getMonthValue();
+        Integer year = now.getYear();
+        timesheetExcelExporter.export(response, entries, month, year);
     }
 
     private boolean hasMissingRequiredField(TimesheetEntry timesheetEntry) {
