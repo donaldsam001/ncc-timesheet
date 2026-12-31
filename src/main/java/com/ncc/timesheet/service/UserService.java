@@ -42,14 +42,16 @@ import java.util.Set;
 @Slf4j
 @Service
 public class UserService {
+    // PROTOTYPE SCOPE
     ObjectProvider<UserSession> userSession;
+
     UserRepository userRepository;
     UserMapper userMapper;
     BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder(10);
     RoleRepository roleRepository;
 
     public void testPrototypeSCope(){
-        UserSession user1 = userSession.getObject();
+        UserSession user1 = userSession.getObject(); // CREATE NEW PROTOTYPE
         UserSession user2 = userSession.getObject();
 
         if (user1 != user2){
