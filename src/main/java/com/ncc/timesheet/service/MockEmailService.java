@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
 @Slf4j
-@Profile("dev")
+//@Profile("dev")
 @Service("mockEmailService")
 public class MockEmailService implements EmailService {
 
